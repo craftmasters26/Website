@@ -96,6 +96,7 @@ type NavItem =
 const NAV: NavItem[] = [
   { to: "/projects", label: "Projects" },
   { href: BLEACHDEX_URL, label: "BleachDex" },
+  { href: "/boundless", label: "Boundless Bot" },
   { to: "/about", label: "About" },
   { href: BOUNDLESS_DISCORD, label: "Community", external: true },
   { to: "/contact-us", label: "Contact" },
@@ -256,6 +257,7 @@ export function BpLayout({ children }: { children: ReactNode }) {
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-bone-dim">
               <Link to="/projects" className="hover:text-azure-bright">Projects</Link>
               <a href={BLEACHDEX_URL} className="hover:text-azure-bright">BleachDex</a>
+              <a href="/boundless" className="hover:text-azure-bright">Boundless Bot</a>
               <Link to="/about" className="hover:text-azure-bright">About</Link>
               <Link to="/contact-us" className="hover:text-azure-bright">Contact</Link>
               <a href={SUPPORT_SERVER} className="hover:text-azure-bright" target="_blank" rel="noreferrer">

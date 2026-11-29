@@ -7,3 +7,6 @@ dist/
 .env.*
 !.env.example
 *.log
+boundless/node_modules/
+boundless/.next/
+boundless/.env

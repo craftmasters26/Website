@@ -24,6 +24,19 @@ const PAGES = [
   "/company-terms",
   "/bleachdex/privacy",
   "/bleachdex/terms",
+  "/boundless",
+  "/boundless/features",
+  "/boundless/guide",
+  "/boundless/commands",
+  "/boundless/changelog",
+  "/boundless/status",
+  "/boundless/security",
+  "/boundless/reputation",
+  "/boundless/support",
+  "/boundless/terms",
+  "/boundless/privacy",
+  "/boundless/cookies",
+  "/boundless/legal-notice",
 ];
 
 export default defineEventHandler((event) => {

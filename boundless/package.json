@@ -1,0 +1,15 @@
+{
+  "name": "boundless-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Boundless website and dashboard (Next.js). Served at https://boundlessproductions.org/boundless. Talks to the Boundless bot's internal API.",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "npm run dev -w @boundless/web",
+    "build": "npm run build -w @boundless/shared && npm run build -w @boundless/web",
+    "start": "npm run start -w @boundless/web",
+    "typecheck": "npm run typecheck -w @boundless/web",
+    "test": "npm test -w @boundless/web"
+  }
+}

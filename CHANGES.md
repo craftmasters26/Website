@@ -306,3 +306,13 @@ optimizer; `sudo nginx -t && sudo systemctl reload nginx`); restart the bot to e
 - Quiz: replaced the hard MCQ bank for chapters 1, 2, 6, 7, 8, 9, 11 with the new 200-question sets (chapters 3 and 4 unchanged).
 - Removed the "Grok App" install prompt (PWA manifest, apple-touch-icon, Grok banner script and the manifest route).
 - Fixed 130 broken character image links in `src/data/characters.json` (wrong folder/extension); `/gh-img` route now serves `.avif` and checks Craftable folders.
+
+## Boundless bot site merged in (/boundless)
+- `boundless/`: the Boundless website + dashboard (Next.js, own Docker stack, 127.0.0.1:3200). Served at /boundless by nginx.
+- `deploy/nginx-boundless.conf`: new `location /boundless` block. `deploy/deploy-boundless.sh`: builds/starts it.
+- Header and footer got a "Boundless Bot" link; robots.txt blocks the Boundless private paths and lists its sitemap.
+
+## Boundless public pages ported to routes (Stage 1)
+- `src/routes/boundless.*.tsx` (13 pages), `src/components/boundless/`, `src/lib/boundless/`, `server/routes/api/boundless/{stats,status}.get.ts`.
+- Root layout shows the Boundless header/footer on /boundless/*, no ads there. See BOUNDLESS_PORT_PLAN.md.
+- nginx: only the unported parts of Boundless go to the Next container (3200).

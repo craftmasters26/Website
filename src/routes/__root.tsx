@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { BoundlessHeader, BoundlessFooter } from "@/components/boundless/boundless-chrome";
 import { DocumentTitle } from "@/components/document-title";
 import { NotFound } from "@/components/not-found";
 import { COMPANY_PATHS, SkipLink } from "@/components/bp-layout";
@@ -26,7 +27,7 @@ const UMAMI_SRC = (import.meta.env.VITE_UMAMI_SRC as string | undefined)?.trim()
 const UMAMI_ID = (import.meta.env.VITE_UMAMI_ID as string | undefined)?.trim();
 
 /** Ads never appear on account, payment, legal or admin pages. */
-const NO_AD = /^\/bleachdex\/(admin|checkout|premium|owned|privacy|terms|contact)(\/|$)/;
+const NO_AD = /^\/(bleachdex\/(admin|checkout|premium|owned|privacy|terms|contact)|boundless)(\/|$)/;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -87,6 +88,8 @@ function RootDocument() {
   const isCompanyHome = useRouterState({
     select: (s) => COMPANY_PATHS.includes(s.location.pathname.replace(/\/+$/, "") || "/"),
   });
+  // /boundless/* is the Boundless bot's section: its own header and footer, never the BleachDex ones.
+  const isBoundless = useRouterState({ select: (s) => /^\/boundless(\/|$)/.test(s.location.pathname) });
   const showAd = useRouterState({ select: (s) => !NO_AD.test(s.location.pathname) });
   return (
     <html lang="en" data-theme="light" className="antialiased" suppressHydrationWarning>
@@ -103,7 +106,7 @@ function RootDocument() {
           ) : (
             <div className="site-bg">
               <div className="relative z-10 flex min-h-screen flex-col">
-                <SiteHeader />
+                {isBoundless ? <BoundlessHeader /> : <SiteHeader />}
                 <AuthErrorBanner />
                 <div id="content" tabIndex={-1} className="flex-1 outline-none">
                   <Outlet />
@@ -113,7 +116,7 @@ function RootDocument() {
                     <AdBanner />
                   </div>
                 ) : null}
-                <SiteFooter />
+                {isBoundless ? <BoundlessFooter /> : <SiteFooter />}
               </div>
             </div>
           )}

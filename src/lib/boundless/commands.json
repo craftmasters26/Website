@@ -1,0 +1,743 @@
+[
+  {
+    "name": "about",
+    "description": "Learn about Boundless: what it is, its version and links.",
+    "subcommands": [],
+    "text": true,
+    "category": "general"
+  },
+  {
+    "name": "achievements",
+    "description": "See your achievements and your progress.",
+    "subcommands": [],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "achievementsadmin",
+    "description": "Set up achievements.",
+    "subcommands": [
+      "settings",
+      "add",
+      "remove",
+      "list"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "alerts",
+    "description": "Get posts from Reddit, YouTube, Twitch, X, RSS and more in a channel.",
+    "subcommands": [
+      "remove",
+      "list",
+      "test"
+    ],
+    "text": false,
+    "category": "social"
+  },
+  {
+    "name": "antinuke",
+    "description": "Anti-nuke: status, settings, whitelist and maintenance mode.",
+    "subcommands": [
+      "status",
+      "config",
+      "set",
+      "threshold",
+      "reset",
+      "whitelist",
+      "add",
+      "remove",
+      "list",
+      "maintenance",
+      "start",
+      "stop"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "autoconfig",
+    "description": "Set up protection in one step: light, balanced or strict. Can be undone.",
+    "subcommands": [
+      "run",
+      "status",
+      "undo"
+    ],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "automation",
+    "description": "Build automations: when something happens, do something.",
+    "subcommands": [
+      "list",
+      "view",
+      "module",
+      "create",
+      "delete",
+      "enable",
+      "condition-add",
+      "condition-remove",
+      "action-add",
+      "action-remove",
+      "cooldown",
+      "test",
+      "history"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "automod",
+    "description": "AutoMod: rules, punishments, blocked words and exemptions.",
+    "subcommands": [
+      "config",
+      "show",
+      "set",
+      "rule",
+      "ladder",
+      "test",
+      "words",
+      "add",
+      "remove",
+      "list",
+      "whitelist"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "backup",
+    "description": "Save, list, restore and delete server backups.",
+    "subcommands": [
+      "create",
+      "list",
+      "restore",
+      "delete",
+      "resume"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "ban",
+    "description": "Ban a member, or someone who already left.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "birthday",
+    "description": "Birthday messages.",
+    "subcommands": [
+      "set",
+      "remove",
+      "view",
+      "upcoming",
+      "settings"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "bots",
+    "description": "Bots waiting for the owner.",
+    "subcommands": [
+      "pending"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "case",
+    "description": "Show one moderation case.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "config",
+    "description": "Browse and change the bot settings of this server with menus.",
+    "subcommands": [],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "customcommand",
+    "description": "Create text commands for your server, like !rules or !dice.",
+    "subcommands": [
+      "list",
+      "view",
+      "module",
+      "create",
+      "edit",
+      "delete",
+      "enable",
+      "cooldown",
+      "role",
+      "channel",
+      "reset-access",
+      "test"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "diagnostic",
+    "description": "Check my role, permissions, channels and backups, and see how to fix each problem.",
+    "subcommands": [],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "economy",
+    "description": "Your money: balance, daily reward, work, bank and payments.",
+    "subcommands": [
+      "balance",
+      "daily",
+      "work",
+      "crime",
+      "deposit",
+      "withdraw",
+      "pay",
+      "rob",
+      "log"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "economy-admin",
+    "description": "Set up the economy and fix members' money.",
+    "subcommands": [
+      "settings",
+      "earn",
+      "transfers",
+      "rob",
+      "give",
+      "take",
+      "set",
+      "reset",
+      "log"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "embed",
+    "description": "Build, edit and save embed messages.",
+    "subcommands": [
+      "create",
+      "edit",
+      "templates",
+      "post-template",
+      "delete-template",
+      "settings"
+    ],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "giveaway",
+    "description": "Run giveaways.",
+    "subcommands": [
+      "create",
+      "end",
+      "reroll",
+      "delete",
+      "list",
+      "settings"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "help",
+    "description": "See what Boundless can do, by category.",
+    "subcommands": [],
+    "text": true,
+    "category": "general"
+  },
+  {
+    "name": "history",
+    "description": "The member.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "invites",
+    "description": "See who invited whom, the invite leaderboard and invite reward roles.",
+    "subcommands": [
+      "show",
+      "leaderboard",
+      "who",
+      "module",
+      "settings",
+      "reward-add",
+      "reward-remove",
+      "rewards"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "kick",
+    "description": "Remove a member. They can come back with an invite.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "language",
+    "description": "The new language. Leave empty to see the current one.",
+    "subcommands": [],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "leaderboard",
+    "description": "Show the XP ranking of this server.",
+    "subcommands": [],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "leaderboard-settings",
+    "description": "Public leaderboard page: on or off, its address and the Join button.",
+    "subcommands": [
+      "show",
+      "address",
+      "join"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "lockchannel",
+    "description": "Stop members from posting in a channel.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "lockdown",
+    "description": "Lock the server down now: stricter verification, invites paused, new members restricted.",
+    "subcommands": [],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "logs",
+    "description": "Set up the event log: which events are logged, and in which channel.",
+    "subcommands": [
+      "status",
+      "ignore-channel",
+      "ignore-role"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "network",
+    "description": "Link your own servers to share bans and logs (server owner only).",
+    "subcommands": [
+      "create",
+      "invite",
+      "join",
+      "leave",
+      "status"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "nickname",
+    "description": "The new nickname. Leave empty to remove it.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "notes",
+    "description": "Private staff notes about a member.",
+    "subcommands": [
+      "add",
+      "list",
+      "remove"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "personalize",
+    "description": "Show the current personalization.",
+    "subcommands": [
+      "show",
+      "nickname",
+      "bio",
+      "avatar",
+      "banner",
+      "reset"
+    ],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "ping",
+    "description": "Check that Boundless is responding and how fast.",
+    "subcommands": [],
+    "text": true,
+    "category": "general"
+  },
+  {
+    "name": "poll",
+    "description": "Create and manage polls.",
+    "subcommands": [
+      "create",
+      "end",
+      "delete",
+      "list",
+      "results",
+      "export",
+      "settings"
+    ],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "prefix",
+    "description": "Show or change the prefix for text commands.",
+    "subcommands": [
+      "show",
+      "set",
+      "reset"
+    ],
+    "text": false,
+    "category": "general"
+  },
+  {
+    "name": "privacy",
+    "description": "Hide yourself from this server's XP rankings and public leaderboard.",
+    "subcommands": [],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "purge",
+    "description": "Delete recent messages here, optionally only some of them.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "raid",
+    "description": "Anti-raid.",
+    "subcommands": [
+      "status"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "rank",
+    "description": "Show a rank card with level, rank and progress.",
+    "subcommands": [],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "reactionroles",
+    "description": "Let members pick their roles with reactions, buttons or a menu.",
+    "subcommands": [
+      "list",
+      "view",
+      "module",
+      "create",
+      "role-add",
+      "role-remove",
+      "edit",
+      "require",
+      "publish",
+      "delete"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "search",
+    "description": "Search the web, Wikipedia, documentation or images.",
+    "subcommands": [],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "searchsettings",
+    "description": "Turn search on or off and set safe search (needs Manage Server).",
+    "subcommands": [],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "shop",
+    "description": "The server store: browse, buy, use and give items.",
+    "subcommands": [
+      "list",
+      "buy",
+      "inventory",
+      "use",
+      "gift"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "shop-admin",
+    "description": "Manage the store items.",
+    "subcommands": [
+      "remove",
+      "list"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "slowmode",
+    "description": "Set how often members can post in a channel.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "softban",
+    "description": "Ban and unban at once to delete their recent messages.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "staffguard",
+    "description": "Staff guard: keep risky accounts from receiving sensitive roles.",
+    "subcommands": [
+      "config",
+      "show",
+      "set",
+      "role",
+      "exempt"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "starboard",
+    "description": "Set up starboards.",
+    "subcommands": [
+      "add",
+      "edit",
+      "remove",
+      "list",
+      "settings"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "status",
+    "description": "See whether Boundless is healthy right now.",
+    "subcommands": [],
+    "text": true,
+    "category": "general"
+  },
+  {
+    "name": "suggest",
+    "description": "Post a suggestion for this server. Members vote on it.",
+    "subcommands": [],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "suggestion",
+    "description": "Review and manage suggestions.",
+    "subcommands": [
+      "review",
+      "remove",
+      "list",
+      "setup"
+    ],
+    "text": false,
+    "category": "engagement"
+  },
+  {
+    "name": "tempban",
+    "description": "Ban a member for a while. They are unbanned automatically.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "tempchannels",
+    "description": "Join-to-create voice channels.",
+    "subcommands": [
+      "add",
+      "remove",
+      "list",
+      "settings"
+    ],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "ticket",
+    "description": "Manage the ticket you are in.",
+    "subcommands": [
+      "claim",
+      "unclaim",
+      "close",
+      "reopen",
+      "delete",
+      "add",
+      "remove",
+      "priority",
+      "note",
+      "notes"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "ticketpanel",
+    "description": "Set up tickets: panels, ticket types and staff.",
+    "subcommands": [
+      "list",
+      "view",
+      "module",
+      "settings",
+      "transcript",
+      "staff-role",
+      "create",
+      "edit",
+      "embed-remove",
+      "category-add",
+      "category-edit",
+      "category-remove",
+      "category-staff",
+      "intro-set",
+      "intro-embed-remove",
+      "publish",
+      "delete"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "timedmessage",
+    "description": "Scheduled and recurring messages.",
+    "subcommands": [
+      "add",
+      "edit",
+      "remove",
+      "pause",
+      "resume",
+      "test",
+      "list",
+      "settings"
+    ],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "timeout",
+    "description": "Mute a member for a while (1 minute to 28 days).",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "unban",
+    "description": "Lift a ban.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "unlock",
+    "description": "End the lockdown and put back what it changed.",
+    "subcommands": [],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "unlockchannel",
+    "description": "Let members post in a channel again.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "verification",
+    "description": "Member verification: a button or a picture code before new members see the server.",
+    "subcommands": [
+      "setup",
+      "test"
+    ],
+    "text": false,
+    "category": "protection"
+  },
+  {
+    "name": "voice",
+    "description": "Control your temporary voice channel.",
+    "subcommands": [
+      "rename",
+      "limit",
+      "lock",
+      "unlock",
+      "transfer",
+      "kick",
+      "claim",
+      "info"
+    ],
+    "text": false,
+    "category": "utilities"
+  },
+  {
+    "name": "warn",
+    "description": "Warn a member. It is saved in their history.",
+    "subcommands": [],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "welcome",
+    "description": "Set up welcome and goodbye messages, auto-roles and the welcome DM.",
+    "subcommands": [
+      "status",
+      "module",
+      "message",
+      "dm",
+      "autorole",
+      "delay",
+      "test"
+    ],
+    "text": false,
+    "category": "management"
+  },
+  {
+    "name": "xp",
+    "description": "Set up XP and levels, and fix members' XP.",
+    "subcommands": [
+      "settings",
+      "multiplier",
+      "ignore",
+      "levelrole",
+      "give",
+      "remove",
+      "set",
+      "reset",
+      "reset-all",
+      "import"
+    ],
+    "text": false,
+    "category": "engagement"
+  }
+]

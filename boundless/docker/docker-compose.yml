@@ -1,0 +1,45 @@
+# Website only. The bot and its internal API run from the boundless-bot repo (its compose file publishes the API on 127.0.0.1:9380).
+# Run:  cp .env.example .env  (fill it in)  then  docker compose -f docker/docker-compose.yml --env-file .env up -d --build
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 5 }
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?set NEXT_PUBLIC_SITE_URL, for example https://boundlessproductions.org}
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH-/boundless}
+        NEXT_PUBLIC_DISCORD_CLIENT_ID: ${NEXT_PUBLIC_DISCORD_CLIENT_ID:-}
+        NEXT_PUBLIC_SUPPORT_INVITE: ${NEXT_PUBLIC_SUPPORT_INVITE:-}
+        NEXT_PUBLIC_OPERATOR_NAME: ${NEXT_PUBLIC_OPERATOR_NAME:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_DISCORD_PERMISSIONS: ${NEXT_PUBLIC_DISCORD_PERMISSIONS:-}
+    env_file: ../.env
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      # The bot's internal API runs on the host (boundless-bot compose, 127.0.0.1:9380). Change this if it lives on another machine.
+      BOUNDLESS_API_URL: ${BOUNDLESS_API_URL:-http://host.docker.internal:9380}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # Host port 3200: the company site already uses 3000. nginx sends /boundless here.
+    ports: ["127.0.0.1:3200:3000"]
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/boundless/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+volumes:
+  redis-data:
