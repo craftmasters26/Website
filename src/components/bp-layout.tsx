@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { discordMark } from "@/assets";
+import { boundlessLogo, discordMark } from "@/assets";
 import { BLEACHDEX_URL } from "@/lib/site";
 import { DISCORD_INVITE, SUPPORT_SERVER } from "@/lib/catalog";
 
@@ -102,34 +102,16 @@ const NAV: NavItem[] = [
   { to: "/contact-us", label: "Contact" },
 ];
 
-/** Boundless mark: two linked loops (no edge, no limit) inside a rounded tile. Works from 16px up. */
+/** Boundless mark: glowing atom logo (transparent PNG, no tile behind it). */
 export function BrandMark({ size = 42 }: { size?: number }) {
   return (
-    <svg
+    <img
+      src={boundlessLogo}
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      role="img"
-      aria-label="Boundless Production"
-      className="shrink-0"
-    >
-      <defs>
-        <linearGradient id="bp-mark-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2b8cff" />
-          <stop offset="1" stopColor="#0a3fa8" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="11" fill="url(#bp-mark-g)" />
-      <path
-        d="M24 24c-3.2-5.2-5.6-7-8.6-7a7 7 0 0 0 0 14c3 0 5.4-1.8 8.6-7Zm0 0c3.2 5.2 5.6 7 8.6 7a7 7 0 0 0 0-14c-3 0-5.4 1.8-8.6 7Z"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="39.5" cy="9.5" r="2.6" fill="#f2a516" />
-    </svg>
+      alt="Boundless Production"
+      className="shrink-0 object-contain"
+    />
   );
 }
 
