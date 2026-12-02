@@ -5,6 +5,7 @@
 * `server/ngs-handler.ts` + `server/routes/ngs.get.ts` + `server/routes/ngs/[...path].get.ts` - serve it at `/ngs`, `/ngs/` and below; bundled with `?raw`, no new dependencies, no nginx change (nginx already sends everything to Node).
 * `server/middleware/grok-pwa.ts` - skips BleachDex PWA/OG head injection for `/ngs`.
 * `server/routes/robots.txt.get.ts` - `/ngs` is Disallow and the page sends `noindex` (school-only).
+* Computer Science (Class 9, Units 1, 3-9, 1,600 hard MCQs) added as a third subject; credits now read "Made by Ibrahim Athar and Furqan Ahmed".
 * Features: custom chapter picker, 10/25/Endless rounds, source (unit, name, book page) shown under every question, review of mistakes.
 
 ---
