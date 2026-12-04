@@ -1,3 +1,4 @@
+import { BASE_PATH } from '@/lib/basePath';
 export default function NotFound() {
   // Rendered inside the language layout. The copy is language-neutral enough to work before the locale is known.
   return (

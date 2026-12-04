@@ -54,7 +54,7 @@ export function MobileNav({ links, menuLabel, closeLabel, navLabel, children }: 
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
   return (
-    <div className="md:hidden">
+    <div className="xl:hidden">
       <button type="button" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)} className="inline-flex h-10 items-center gap-2 rounded-control px-3 font-semibold hover:bg-raised">
         <MenuIcon />{open ? closeLabel : menuLabel}
       </button>

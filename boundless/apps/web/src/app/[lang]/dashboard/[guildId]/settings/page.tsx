@@ -1,16 +1,16 @@
 import { ModuleEditor } from '@/components/dashboard/ModuleEditor';
 import { ErrorState } from '@/components/ui/primitives';
 import { loadGuildPage } from '@/lib/dashboard/server';
-import { CoreConfigSchema, describeConfigFields } from '@boundless/shared';
+import { moduleTree } from '@/lib/dashboard/schema';
 
 export default async function SettingsPage({ params }: { params: Promise<{ lang: string; guildId: string }> }) {
   const { lang, guildId } = await params; const g = await loadGuildPage(lang, guildId); const d = g.t.dash;
   if (!g.settings) return <ErrorState title={d.unavailable} body="" />;
-  const { fields } = describeConfigFields(CoreConfigSchema, g.settings.core);
+  const dir = await g.deps.bot.directory(guildId);
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-step-3 font-bold">{d.settings}</h1>
-      <ModuleEditor guildId={guildId} csrf={g.csrf} t={d} target="core" module="core" title={d.settings} enabled config={g.settings.core} fields={fields} complex={[]} locked={false} usage={[]} />
+      <ModuleEditor guildId={guildId} csrf={g.csrf} userId={g.userId} t={d} target="core" module="core" title={d.settings} enabled config={g.settings.core} tree={moduleTree('core')} directory={dir.ok ? dir.data : null} locked={false} usage={[]} />
     </div>
   );
 }

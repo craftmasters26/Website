@@ -15,6 +15,9 @@ const LINKS = [
   { to: "/boundless/support", label: "Support" },
 ] as const;
 
+/** The dashboard is the separate Next.js app (boundless/ folder): a plain link, not a router Link. */
+const DASHBOARD = "/boundless/en/dashboard";
+
 /** Header for every /boundless page (BleachDex has its own in site-header.tsx). */
 export function BoundlessHeader() {
   const [open, setOpen] = useState(false);
@@ -30,6 +33,7 @@ export function BoundlessHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <a href={DASHBOARD} className="btn hidden sm:inline-flex">{en.nav.dashboard}</a>
           <a href={boundlessInviteUrl()} className="btn btn-fill hidden sm:inline-flex" target="_blank" rel="noreferrer">{en.nav.addToDiscord}</a>
           <button type="button" className="lg:hidden" aria-label={open ? en.nav.closeMenu : en.nav.menu} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -39,6 +43,7 @@ export function BoundlessHeader() {
       {open ? (
         <nav className="wrap flex flex-col gap-1 border-t border-line py-3 lg:hidden" aria-label="Boundless mobile">
           {LINKS.map((l) => (<Link key={l.to} to={l.to} className={cls} onClick={() => setOpen(false)}>{l.label}</Link>))}
+          <a href={DASHBOARD} className="btn mt-2">{en.nav.dashboard}</a>
           <a href={boundlessInviteUrl()} className="btn btn-fill mt-2" target="_blank" rel="noreferrer">{en.nav.addToDiscord}</a>
         </nav>
       ) : null}

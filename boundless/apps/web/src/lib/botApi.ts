@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ChangeRequestInputSchema, parseRefusal, type ChangeRequestInput, type RefusalCode } from '@boundless/shared';
+import type { Directory } from './dashboard/form';
 import { signedHeaders } from './internalApi';
 import { unwrap } from './stats';
 import { usageFromConfig } from './usage';
@@ -17,6 +18,7 @@ export const BOT_ENDPOINTS = {
   request: (g: string, id: string) => `/v1/guilds/${g}/change-requests/${encodeURIComponent(id)}`,
   resource: (g: string, name: string) => `/v1/guilds/${g}/${name}`,
   slugAvailable: () => '/v1/leaderboard/slug-available',
+  directory: (g: string) => `/v1/guilds/${g}/directory`,
   publicBySlug: (slug: string) => `/v1/leaderboards/${encodeURIComponent(slug)}`,
   publicById: (id: string) => `/v1/guilds/${id}/leaderboard`,
 } as const;
@@ -51,7 +53,14 @@ export function parseRequestView(raw: unknown): RequestView | null {
   return { id: p.data.id, module: p.data.module, kind: p.data.kind, status: p.data.status, refusalCode: r?.code ?? null, refusalMessage: r?.message ?? null, createdAt: p.data.createdAt, resolvedAt: p.data.processedAt ?? p.data.resolvedAt };
 }
 
+const DirectorySchema = z.object({
+  channels: z.array(z.object({ id: z.string().regex(/^\d{17,20}$/), name: z.string().max(100), type: z.number().int(), parentId: z.string().nullable(), position: z.number() })).max(1000),
+  roles: z.array(z.object({ id: z.string().regex(/^\d{17,20}$/), name: z.string().max(100), color: z.number(), position: z.number(), managed: z.boolean() })).max(500),
+});
+
 export interface BotApi {
+  /** Channel and role names for the pickers. Callers must have passed the access gate for this server. */
+  directory(guildId: string): Promise<BotResult<Directory>>;
   installed(ids: readonly string[]): Promise<BotResult<string[]>>;
   access(guildId: string, userId: string): Promise<BotResult<AccessView>>;
   config(guildId: string): Promise<BotResult<unknown>>;
@@ -96,6 +105,7 @@ export function createHttpBotApi(env: Record<string, string | undefined> = proce
   };
   const ids = z.array(z.string().regex(/^\d{17,20}$/)).max(1000);
   return {
+    directory: (g) => call('GET', BOT_ENDPOINTS.directory(g), {}, undefined, (raw) => { const p = DirectorySchema.safeParse(unwrap(raw)); return p.success ? p.data : null; }),
     installed: (list) => call('POST', BOT_ENDPOINTS.installed(), {}, { ids: list }, (raw) => {
       const u = unwrap(raw);
       const p = ids.safeParse(typeof u === 'object' && u !== null && 'installed' in u ? (u as { installed: unknown }).installed : u);

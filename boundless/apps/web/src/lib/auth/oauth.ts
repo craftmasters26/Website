@@ -13,7 +13,7 @@ export function oauthConfigFromEnv(env: Record<string, string | undefined>, site
   const clientId = env.DISCORD_CLIENT_ID ?? env.NEXT_PUBLIC_DISCORD_CLIENT_ID;
   const clientSecret = env.DISCORD_CLIENT_SECRET;
   if (!clientId || !/^\d{15,22}$/.test(clientId) || !clientSecret) return null;
-  return { clientId, clientSecret, redirectUri: env.DISCORD_REDIRECT_URI ?? `${siteUrl}${BASE_PATH}/api/auth/callback` };
+  return { clientId, clientSecret, redirectUri: env.DISCORD_REDIRECT_URI || `${siteUrl}${BASE_PATH}/api/auth/callback` };
 }
 
 export const OAUTH_SCOPES = 'identify guilds';

@@ -1,3 +1,4 @@
+import type { Directory } from '@/lib/dashboard/form';
 import type { AccessView, BotApi, BotResult, GuildResource, RequestView } from '@/lib/botApi';
 import { makeDeps, type Deps } from '@/lib/api/deps';
 import { MemoryKV } from '@/lib/kv';
@@ -37,6 +38,7 @@ export class FakeBot implements BotApi {
   async listRequests(): Promise<BotResult<RequestView[]>> { this.calls.push('listRequests'); return { ok: true, data: [] }; }
   async resource(_g: string, name: GuildResource, query: Record<string, string>) { this.calls.push(`resource:${name}:${JSON.stringify(query)}`); return { ok: true, data: { name, query } } as const; }
   async slugAvailable(slug: string) { this.calls.push('slugAvailable'); return { ok: true, data: !this.slugTaken.has(slug) } as const; }
+  async directory(): Promise<BotResult<Directory>> { this.calls.push('directory'); return { ok: true, data: { channels: [], roles: [] } }; }
   async publicBoard() { this.boardCalls += 1; return this.board; }
 }
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { MODULES, LIMITS, isProtectedModule } from '@boundless/shared';
+import { MODULES, LIMITS, isProtectedModule, moduleSchemas, registerModuleSchemas } from '@boundless/shared';
 import { PAGES, SECTIONS, SOCIAL_SOURCES, getPage, pickTitle, searchPages } from './registry';
-import { buildPatch, parseFieldInput, parseJsonSetting } from './patch';
-import { describeModule } from './describe';
+import { blank, changedKeys, channelChoices, label, problems, withKey, type Node } from './form';
+import { moduleTree } from './schema';
 import { moduleLocked } from './lock';
 import { usageFromConfig } from '../usage';
 
@@ -40,39 +40,67 @@ describe('lock', () => {
   });
 });
 
-describe('patch', () => {
-  const cfg = { enabled: true, lockdown: { pauseInvites: true, maxMinutes: 60 }, preset: 'balanced' };
-  it('keeps siblings of a nested edit', () => {
-    expect(buildPatch(cfg, [{ path: ['lockdown', 'pauseInvites'], value: false }])).toEqual({ lockdown: { pauseInvites: false, maxMinutes: 60 } });
-  });
-  it('merges two edits under one key and drops unchanged values', () => {
-    expect(buildPatch(cfg, [{ path: ['lockdown', 'pauseInvites'], value: false }, { path: ['lockdown', 'maxMinutes'], value: 30 }])).toEqual({ lockdown: { pauseInvites: false, maxMinutes: 30 } });
-    expect(buildPatch(cfg, [{ path: ['preset'], value: 'balanced' }])).toEqual({});
-  });
-  it('never sends forbidden keys', () => {
-    expect(buildPatch(cfg, [{ path: ['__proto__'], value: 1 }, { path: ['a', 'constructor'], value: 1 }])).toEqual({});
-  });
-  it('parses inputs with bounds', () => {
-    expect(parseFieldInput('number', '5', false, { min: 1, max: 10, int: true })).toEqual({ ok: true, value: 5 });
-    expect(parseFieldInput('number', '50', false, { min: 1, max: 10 }).ok).toBe(false);
-    expect(parseFieldInput('number', '1.5', false, { int: true }).ok).toBe(false);
-    expect(parseFieldInput('channel', '123', false).ok).toBe(false);
-    expect(parseFieldInput('channel', '', true)).toEqual({ ok: true, value: null });
-    expect(parseFieldInput('channel', '123456789012345678', false).ok).toBe(true);
-    expect(parseJsonSetting('{').ok).toBe(false);
-    expect(parseJsonSetting('[1]')).toEqual({ ok: true, value: [1] });
-  });
-});
+const ID = '123456789012345678';
+const ctx = { userId: ID, now: 1_800_000_000_000 };
 
-describe('describeModule', () => {
-  it('offers settings for a registered module and nothing for an unregistered one', () => {
-    const v = describeModule('prefix', { prefix: '!' });
-    expect(v.registered).toBe(true);
-    expect(v.fields.length).toBeGreaterThan(0);
-    expect(describeModule('socialalerts', {})).toEqual({ registered: false, fields: [], complex: [] });
+/** What a person would do with a new item: choose every channel and role, type every empty required text. */
+function fillIn(node: Node, value: unknown): unknown {
+  if (node.t === 'channel' || node.t === 'role' || node.t === 'id') return node.nullable ? value : ID;
+  if (node.t === 'text') return value === '' ? 'hello {count}' : value;
+  if (node.t === 'object') {
+    let out = (value ?? {}) as Record<string, unknown>;
+    for (const f of node.fields) out = withKey(out, f.key, fillIn(f.node, out[f.key]));
+    return out;
+  }
+  return value;
+}
+const field = (node: Node | null, key: string): Node => {
+  if (node?.t !== 'object') throw new Error('not an object');
+  return node.fields.find((f) => f.key === key)!.node;
+};
+
+describe('settings form', () => {
+  it('draws every module that has settings, and nothing for one without', () => {
+    registerModuleSchemas();
+    for (const p of PAGES) expect(moduleTree(p.module) !== null, p.module).toBe(moduleSchemas.has(p.module));
+    expect(moduleTree('socialalerts')).toBeNull();
+    expect(moduleTree('core')?.t).toBe('object');
   });
-  it('reports list settings as complex', () => {
-    expect(describeModule('customcommands', { commands: [] }).complex).toContain('commands');
+  it('offers channel and role pickers instead of ids', () => {
+    expect(field(moduleTree('birthdays'), 'channelId')).toMatchObject({ t: 'channel', channels: 'text' });
+    expect(field(moduleTree('staffguard'), 'sensitiveRoleIds')).toMatchObject({ t: 'list', item: { t: 'role' } });
+    expect(field(moduleTree('verification'), 'panelMessageId')).toMatchObject({ t: 'auto' });
+  });
+  // The bot validates with these same schemas, so a new item built by the form must pass them.
+  it.each([
+    ['customcommands', 'commands'], ['welcome', 'autoRoleIds'], ['tempchannels', 'generators'], ['timedmessages', 'messages'],
+    ['starboard', 'boards'], ['statscounters', 'counters'], ['invitetracker', 'rewards'], ['automod', 'ladder'],
+  ])('a new %s %s entry is accepted by the bot', (module, key) => {
+    const list = field(moduleTree(module), key);
+    if (list.t !== 'list') throw new Error('not a list');
+    let item = fillIn(list.item, blank(list.item, ctx)) as Record<string, unknown>;
+    if (module === 'customcommands') item = { ...item, name: 'hello' };
+    if (module === 'statscounters') item = { ...item, template: 'Members: {count}' };
+    if (module === 'tempchannels') item = { ...item, template: "{user}'s room" };
+    if (module === 'timedmessages') item = { ...item, content: 'hi', timezone: 'UTC' };
+    expect(problems(list.item, item)).toEqual({});
+    const parsed = moduleSchemas.get(module).safeParse({ [key]: [item] });
+    expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+  });
+  it('flags missing and out of range values', () => {
+    const node: Node = { t: 'object', fields: [{ key: 'c', node: { t: 'channel', channels: 'text' } }, { key: 'n', node: { t: 'number', min: 1, max: 5 } }] };
+    expect(problems(node, { c: '', n: 9 })).toEqual({ c: 'required', n: 'range' });
+  });
+  it('sends only the top-level keys that changed', () => {
+    expect(changedKeys({ a: 1, b: { c: 1 } }, { a: 1, b: { c: 2 } })).toEqual({ b: { c: 2 } });
+  });
+  it('groups channels by kind and names the category', () => {
+    const dir = { roles: [], channels: [{ id: '1', name: 'Info', type: 4, parentId: null, position: 0 }, { id: '2', name: 'chat', type: 0, parentId: '1', position: 1 }, { id: '3', name: 'Lounge', type: 2, parentId: null, position: 2 }] };
+    expect(channelChoices(dir, 'text')).toEqual([{ value: '2', label: '# chat (Info)' }]);
+    expect(channelChoices(dir, 'voice').map((c) => c.value)).toEqual(['3']);
+    expect(channelChoices(dir, 'category').map((c) => c.value)).toEqual(['1']);
+    expect(label('cooldownSec')).toBe('Cooldown (seconds)');
+    expect(label('exemptRoleIds')).toBe('Exempt roles');
   });
 });
 

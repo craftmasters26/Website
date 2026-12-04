@@ -38,7 +38,7 @@ export function useSubmit(guildId: string, csrf: string, labels: SubmitLabels) {
       }
       if (view.status === 'applied') { toast.push({ tone: 'success', title: labels.applied }); return 'applied'; }
       if (view.status === 'refused') {
-        toast.push({ tone: 'error', title: labels.refused, body: (view.refusalCode && labels.refusals[view.refusalCode]) || view.refusalMessage || labels.failed });
+        toast.push({ tone: 'error', title: labels.refused, body: (view.refusalCode === 'invalid_config' && view.refusalMessage) || (view.refusalCode && labels.refusals[view.refusalCode]) || view.refusalMessage || labels.failed });
         return 'refused';
       }
       toast.push({ tone: 'info', title: labels.timeout });
