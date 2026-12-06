@@ -9,10 +9,10 @@ import {
 export const Route = createFileRoute("/company-terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service — Boundless Production" },
+      { title: "Terms of Service — Boundless Productions" },
       {
         name: "description",
-        content: "The terms for using the Boundless Production website.",
+        content: "The terms for using the Boundless Productions website.",
       },
     ],
   }),
@@ -24,7 +24,7 @@ function CompanyTerms() {
     <CompanyLegalPage title="Terms of Service">
       <LegalSection heading="What these terms cover">
         <p>
-          These terms cover your use of the Boundless Production company website. Our products have
+          These terms cover your use of the Boundless Productions company website. Our products have
           their own terms. BleachDex’s terms are on{" "}
           <Link to="/bleachdex/terms" className={companyLink}>
             its Terms of Service page
@@ -42,7 +42,7 @@ function CompanyTerms() {
 
       <LegalSection heading="Our content">
         <p>
-          The Boundless Production name, logo, text and design on this website belong to Boundless
+          The Boundless Productions name, logo, text and design on this website belong to Boundless
           Production. Please do not copy or reuse them without our permission.
         </p>
       </LegalSection>
@@ -64,7 +64,7 @@ function CompanyTerms() {
 
       <LegalSection heading="Limit of liability">
         <p>
-          To the extent the law allows, Boundless Production is not liable for losses that come from
+          To the extent the law allows, Boundless Productions is not liable for losses that come from
           using, or being unable to use, this website.
         </p>
       </LegalSection>

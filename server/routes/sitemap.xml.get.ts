@@ -33,6 +33,8 @@ const PAGES = [
   "/boundless/security",
   "/boundless/reputation",
   "/boundless/support",
+  "/boundless/contact",
+  "/boundless/appeal",
   "/boundless/terms",
   "/boundless/privacy",
   "/boundless/cookies",

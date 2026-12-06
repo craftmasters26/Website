@@ -51,6 +51,7 @@ export const PAGES: readonly PageDef[] = [
   { id: 'embeds', section: 'utilities', kind: 'embeds', module: 'embeds', title: ['Embed messages', 'Messages embed', 'Mensajes embed', 'Embed-Nachrichten'], limits: ['embedTemplates'], keywords: 'builder preview' },
   p('search', 'utilities', ['Search anything', 'Recherche universelle', 'Buscar cualquier cosa', 'Alles suchen'], { keywords: 'command lookup' }),
   p('statscounters', 'utilities', ['Basic channel stats counters', 'Compteurs de salons de base', 'Contadores básicos de canales', 'Einfache Kanal-Zähler'], { limits: ['basicCounters'] }),
+  p('serverstats', 'utilities', ['Server statistics', 'Statistiques du serveur', 'Estadísticas del servidor', 'Server-Statistiken'], { keywords: 'messages voice emoji leaderboard activity charts' }),
   p('socialcounters', 'utilities', ['Social channel stats counters', 'Compteurs sociaux de salons', 'Contadores sociales de canales', 'Soziale Kanal-Zähler'], { limits: ['socialCounters'] }),
   p('tempchannels', 'utilities', ['Temporary channels', 'Salons temporaires', 'Canales temporales', 'Temporäre Kanäle'], { limits: ['tempChannelGenerators'] }),
   p('timedmessages', 'utilities', ['Timed messages', 'Messages programmés', 'Mensajes programados', 'Zeitgesteuerte Nachrichten'], { limits: ['timedMessages'] }),

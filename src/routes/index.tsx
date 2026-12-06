@@ -17,9 +17,9 @@ import { BOUNDLESS_DISCORD } from "@/components/bp-layout";
 export const Route = createFileRoute("/")({
   head: () => ({
     ...seo({
-      title: "Boundless Production — Games & Discord experiences",
+      title: "Boundless Productions — Games & Discord experiences",
       description:
-        "Boundless Production is an independent studio making collectible games and Discord bots. Home of BleachDex, a live character-collection game for Discord.",
+        "Boundless Productions is an independent studio making collectible games and Discord bots. Home of BleachDex, a live character-collection game for Discord.",
       path: "/",
     }),
     scripts: [
@@ -28,11 +28,11 @@ export const Route = createFileRoute("/")({
         "@graph": [
           {
             "@type": "Organization",
-            name: "Boundless Production",
+            name: "Boundless Productions",
             url: SITE_URL,
             sameAs: [BOUNDLESS_DISCORD],
           },
-          { "@type": "WebSite", name: "Boundless Production", url: SITE_URL },
+          { "@type": "WebSite", name: "Boundless Productions", url: SITE_URL },
         ],
       }),
     ],

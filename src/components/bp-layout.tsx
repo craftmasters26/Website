@@ -109,7 +109,7 @@ export function BrandMark({ size = 42 }: { size?: number }) {
       src={boundlessLogo}
       width={size}
       height={size}
-      alt="Boundless Production"
+      alt="Boundless Productions"
       className="shrink-0 object-contain"
     />
   );
@@ -173,10 +173,10 @@ export function BpLayout({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex min-h-screen flex-col">
         <header className="site-header">
           <div className="wrap flex items-center justify-between gap-2 py-3">
-            <Link to="/" className="brand flex shrink-0 items-center gap-3 no-underline" aria-label="Boundless Production home">
+            <Link to="/" className="brand flex shrink-0 items-center gap-3 no-underline" aria-label="Boundless Productions home">
               <BrandMark />
-              <span className="block font-serif text-[19px] font-bold leading-tight text-bone">
-                Boundless<span className="hidden sm:inline"> Production</span>
+              <span className="block font-serif text-[15px] font-bold leading-[1.1] text-bone min-[380px]:text-[17px] sm:text-[19px]">
+                Boundless Productions
               </span>
             </Link>
 
@@ -234,7 +234,7 @@ export function BpLayout({ children }: { children: ReactNode }) {
         <footer className="border-t border-line py-11">
           <div className="wrap flex flex-wrap items-center justify-between gap-4">
             <span className="font-mono text-xs text-bone-faint">
-              © {new Date().getFullYear()} Boundless Production
+              © {new Date().getFullYear()} Boundless Productions
             </span>
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-bone-dim">
               <Link to="/projects" className="hover:text-azure-bright">Projects</Link>

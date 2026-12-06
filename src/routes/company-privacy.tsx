@@ -9,10 +9,10 @@ import {
 export const Route = createFileRoute("/company-privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Boundless Production" },
+      { title: "Privacy Policy — Boundless Productions" },
       {
         name: "description",
-        content: "How the Boundless Production website handles information.",
+        content: "How the Boundless Productions website handles information.",
       },
     ],
   }),
@@ -24,7 +24,7 @@ function CompanyPrivacy() {
     <CompanyLegalPage title="Privacy Policy">
       <LegalSection heading="What this policy covers">
         <p>
-          This policy covers the Boundless Production company website: the home, what we make,
+          This policy covers the Boundless Productions company website: the home, what we make,
           games, bots, projects and contact pages. It does not cover our products. Each product
           has its own privacy policy. BleachDex’s policy is at{" "}
           <Link to="/bleachdex/privacy" className={companyLink}>

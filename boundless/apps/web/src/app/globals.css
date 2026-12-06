@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 /*
- * Boundless design tokens. Colors are "R G B" channels so Tailwind can add opacity. This file is the single source:
+ * Boundless design tokens, matching the Boundless Productions website palette (black / azure). Colors are "R G B" channels so Tailwind can add opacity. This file is the single source:
  * src/test/contrast.test.ts parses it and fails if a text/background pair drops below WCAG AA.
  * Dark ("night") is the default; light ("day") applies with html[data-theme="light"].
  */
 :root,
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bg: 11 16 32;
-  --surface: 18 25 51;
-  --raised: 27 36 70;
-  --line: 54 66 108;
-  --edge: 120 133 182;
-  --ink: 234 238 251;
-  --muted: 163 174 205;
-  --accent: 143 162 255;
-  --on-accent: 11 16 32;
+  --bg: 0 0 0;
+  --surface: 12 12 13;
+  --raised: 25 25 27;
+  --line: 38 38 40;
+  --edge: 128 128 138;
+  --ink: 244 244 245;
+  --muted: 197 197 202;
+  --accent: 90 165 255;
+  --on-accent: 0 0 0;
   --sun: 255 200 120;
-  --ok: 74 222 154;
+  --ok: 110 231 168;
   --warn: 255 200 120;
   --danger: 255 122 138;
-  --info: 124 196 255;
+  --info: 141 187 255;
 }
 
 html[data-theme='light'] {
   color-scheme: light;
-  --bg: 246 247 251;
-  --surface: 255 255 255;
-  --raised: 237 240 249;
-  --line: 197 205 229;
-  --edge: 122 133 170;
-  --ink: 20 26 51;
-  --muted: 70 82 120;
-  --accent: 63 81 216;
+  --bg: 255 255 255;
+  --surface: 247 247 248;
+  --raised: 238 239 241;
+  --line: 227 229 233;
+  --edge: 110 118 132;
+  --ink: 17 20 24;
+  --muted: 69 76 87;
+  --accent: 9 89 212;
   --on-accent: 255 255 255;
-  --sun: 138 90 0;
+  --sun: 154 91 0;
   --ok: 15 122 75;
   --warn: 138 90 0;
   --danger: 179 37 58;

@@ -1,3 +1,13 @@
+# Update: Boundless Bot fixes
+
+- Projects: Boundless Bot is now shown as live (large card with Add to Discord and Explore buttons) on the home page and Projects page. Only Scattered Stars remains "in development".
+- Branding: "Boundless Production" is now "Boundless Productions" everywhere, and the website header always shows the full name (it used to cut to "Boundless" on phones).
+- Boundless Bot pages: new header and footer with the Boundless Bot logo (sun mark) instead of text only. Fixed the overflowing header and the buttons that did not collapse on small screens (`.btn` is unlayered CSS and beat Tailwind's `hidden`). The nav now collapses below 1280px with a proper menu button.
+- Contact and appeal: new /boundless/contact and /boundless/appeal pages with working forms (POST /api/boundless/contact and /api/boundless/appeal). They deliver through the same Discord webhook as the partnership form. Appeals are still offered to the bot API first (POST /v1/appeals, so they reach the staff panel), but when BOUNDLESS_API_URL / INTERNAL_API_SECRET are not set on the web server, or the API is down, the form falls back to the webhook instead of showing an error. The Next.js dashboard's /boundless/en/appeal and report forms do the same.
+- Dashboard: palette now matches the website (black / azure), dark by default, theme toggle always visible and shared with the website (localStorage key `bp-theme`). Logo is now Boundless Bot. Sign out buttons removed.
+- Add to Discord: the Next.js button no longer links to "#". Both apps read the Discord application ID from one constant (`BOUNDLESS_CLIENT_ID` in src/lib/site.ts, `DEFAULT_CLIENT_ID` in boundless/apps/web/src/lib/site.ts) or the env vars `VITE_BOUNDLESS_CLIENT_ID` / `NEXT_PUBLIC_DISCORD_CLIENT_ID`. Until set, the button opens the Boundless support server.
+- Support server link on the Boundless Bot support page now points to the Boundless server (it pointed at the BleachDex one).
+
 # NGS school quiz at /ngs (Nov 2026)
 
 * New page **https://boundlessproductions.org/ngs** - MCQ practice for the National Garrison Secondary School inter-campus quiz (Chemistry, Class 9, built from the Punjab textbook: exercise MCQs, glossary and every line/box of Units 1-13, plus calculation practice).

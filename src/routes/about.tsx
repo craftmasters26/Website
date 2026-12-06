@@ -6,9 +6,9 @@ import { BLEACHDEX_URL } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () =>
     seo({
-      title: "About — Boundless Production",
+      title: "About — Boundless Productions",
       description:
-        "Boundless Production is an independent studio building collectible games and Discord bots around communities and repeat play.",
+        "Boundless Productions is an independent studio building collectible games and Discord bots around communities and repeat play.",
       path: "/about",
     }),
   component: About,
@@ -25,8 +25,8 @@ function About() {
   return (
     <BpLayout>
       <PageHead title="An independent studio for community games." eyebrow="About">
-        Boundless Production designs and builds collectible games and interactive Discord bots. Our
-        first live project is BleachDex, and more games and bots are in development.
+        Boundless Productions designs and builds collectible games and interactive Discord bots. Our
+        live projects are BleachDex and Boundless Bot, and more games are in development.
       </PageHead>
       <section className="pb-20">
         <div className="wrap grid gap-5 md:grid-cols-2">

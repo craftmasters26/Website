@@ -115,6 +115,7 @@ export const MODULE_SUMMARY: Readonly<Record<string, string>> = {
   tickets: 'Members open private ticket channels from a panel message. Staff claim, annotate and close them, and transcripts can be kept.',
   welcome: 'Welcome and goodbye messages as text or embed, with variables such as the member\'s name and the member count.',
   invitetracker: 'Tracks which invite each member used and who invited them.',
+  serverstats: 'Counts messages, voice time and emoji per hour and shows server, member and leaderboard pictures with b?server, b?u and b?leaderboard.',
   polls: 'Polls with 2 to 10 options. Members vote with a select menu and the bars update by themselves.',
   embeds: 'Build embed messages with a live preview, then post them.',
   search: 'A command to search from Discord. Wikipedia search needs no setup.',

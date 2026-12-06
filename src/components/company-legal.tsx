@@ -7,7 +7,7 @@ export const COMPANY_LEGAL_UPDATED = "November 1, 2026";
 export const companyLink = "text-azure-bright underline underline-offset-2 hover:text-bone";
 export { BOUNDLESS_DISCORD };
 
-/** Page shell for the Boundless Production (company website) legal pages. */
+/** Page shell for the Boundless Productions (company website) legal pages. */
 export function CompanyLegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <BpLayout>

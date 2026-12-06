@@ -102,8 +102,8 @@ export function Hero() {
             Games and Discord experiences <span className="accent-text">built for communities.</span>
           </h1>
           <p className="lede mt-7">
-            Boundless Production creates collectible games and interactive Discord bots. Discover
-            BleachDex, our live character-collection game for Discord.
+            Boundless Productions creates collectible games and interactive Discord bots. Discover
+            BleachDex, our live character-collection game, and Boundless Bot, our all-in-one server bot.
           </p>
           <div className="hero-actions mt-9">
             <a href={BLEACHDEX_URL} className="btn btn-fill">

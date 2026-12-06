@@ -8,9 +8,9 @@ import { CONTACT_EMAIL } from "@/lib/site";
 export const Route = createFileRoute("/contact-us")({
   head: () =>
     seo({
-      title: "Contact — Boundless Production",
+      title: "Contact — Boundless Productions",
       description:
-        "Contact Boundless Production: BleachDex support, partnerships and creator collaborations, business enquiries, and our community Discord.",
+        "Contact Boundless Productions: BleachDex support, partnerships and creator collaborations, business enquiries, and our community Discord.",
       path: "/contact-us",
     }),
   component: ContactUs,

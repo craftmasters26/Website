@@ -31,7 +31,7 @@ export function ThemeToggle({ labelLight, labelDark }: { labelLight: string; lab
   function flip() {
     const next = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('bnd_theme', next); } catch { /* private mode: the choice just lasts for this visit */ }
+    try { localStorage.setItem('bp-theme', next); } catch { /* private mode: the choice just lasts for this visit */ }
     setTheme(next);
   }
   return (

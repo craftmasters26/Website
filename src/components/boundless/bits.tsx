@@ -5,7 +5,7 @@ export function BPage({ eyebrow, title, intro, children, narrow }: { eyebrow?: s
     <main className="page-enter py-14 md:py-20">
       <div className={`wrap ${narrow ? "max-w-3xl" : ""}`}>
         {eyebrow ? <div className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-ember-bright">{eyebrow}</div> : null}
-        <h1 className="mt-3 font-display text-4xl font-bold text-bone md:text-5xl">{title}</h1>
+        <h1 className="mt-3 font-serif text-4xl font-bold text-bone md:text-5xl">{title}</h1>
         {intro ? <p className="mt-4 max-w-2xl text-[15.5px] leading-7 text-bone-dim">{intro}</p> : null}
         <div className="mt-10">{children}</div>
       </div>

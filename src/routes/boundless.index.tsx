@@ -32,7 +32,7 @@ function LiveStats() {
     <dl className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4" aria-label={H.statsLabel}>
       {items.filter(([, v]) => v !== null).map(([k, v]) => (
         <div key={k} className="rounded-xl border border-line bg-void-raised p-4">
-          <dd className="font-display text-3xl font-bold text-bone">{fmt(v as number)}</dd>
+          <dd className="font-serif text-3xl font-bold text-bone">{fmt(v as number)}</dd>
           <dt className="mt-1 text-[13px] text-bone-dim">{k}</dt>
         </div>
       ))}
@@ -46,11 +46,11 @@ function Home() {
     <main className="page-enter">
       <section className="py-16 md:py-24">
         <div className="wrap">
-          <h1 className="max-w-3xl font-display text-4xl font-bold text-bone md:text-6xl">{H.heroTitle}</h1>
+          <h1 className="max-w-3xl font-serif text-4xl font-bold text-bone md:text-6xl">{H.heroTitle}</h1>
           <p className="mt-5 max-w-2xl text-[16px] leading-8 text-bone-dim">{H.heroBody}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={add} className="btn btn-fill" target="_blank" rel="noreferrer">{H.ctaAdd}</a>
-            <Link to="/boundless/features" className="btn">{H.ctaFeatures}</Link>
+            <Link to="/boundless/features" className="btn btn-outline">{H.ctaFeatures}</Link>
           </div>
           <LiveStats />
         </div>
@@ -70,7 +70,7 @@ function Home() {
 
       <section className="border-t border-line py-14">
         <div className="wrap">
-          <h2 className="font-display text-3xl font-bold text-bone">{H.stepsTitle}</h2>
+          <h2 className="font-serif text-3xl font-bold text-bone">{H.stepsTitle}</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {H.steps.map((s, i) => (
               <li key={s.title} className="rounded-xl border border-line p-6">
@@ -85,7 +85,7 @@ function Home() {
 
       <section className="border-t border-line py-14">
         <div className="wrap max-w-3xl">
-          <h2 className="font-display text-3xl font-bold text-bone">{H.freeTitle}</h2>
+          <h2 className="font-serif text-3xl font-bold text-bone">{H.freeTitle}</h2>
           <p className="mt-3 text-[15.5px] leading-7 text-bone-dim">{H.freeBody}</p>
           <ul className="mt-5 space-y-2">{H.freePoints.map((p) => <Check key={p}>{p}</Check>)}</ul>
         </div>
@@ -93,7 +93,7 @@ function Home() {
 
       <section className="border-t border-line py-14">
         <div className="wrap max-w-3xl">
-          <h2 className="font-display text-3xl font-bold text-bone">{H.faqTitle}</h2>
+          <h2 className="font-serif text-3xl font-bold text-bone">{H.faqTitle}</h2>
           <div className="mt-6 divide-y divide-line">
             {H.faq.map((f) => (
               <details key={f.q} className="group py-4">
@@ -107,7 +107,7 @@ function Home() {
 
       <section className="border-t border-line py-16 text-center">
         <div className="wrap">
-          <h2 className="font-display text-3xl font-bold text-bone">{H.closingTitle}</h2>
+          <h2 className="font-serif text-3xl font-bold text-bone">{H.closingTitle}</h2>
           <a href={add} className="btn btn-fill mt-6 inline-flex" target="_blank" rel="noreferrer">{H.ctaAdd}</a>
         </div>
       </section>

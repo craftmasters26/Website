@@ -17,7 +17,7 @@ import appCss from "../styles.css?url";
 import { SITE_URL } from "@/lib/site";
 
 const OG_DESCRIPTION =
-  "Boundless Production is an independent studio making games and Discord bots. Home of BleachDex, with Boundless and Scattered Stars in development.";
+  "Boundless Productions is an independent studio making games and Discord bots. Home of BleachDex and Boundless Bot, with Scattered Stars in development.";
 
 // Runs before first paint so there is no flash of the wrong theme.
 const THEME_INIT = `try{var t=localStorage.getItem("bp-theme");if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.dataset.theme=t}catch(e){}`;
@@ -34,11 +34,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Boundless Production — Games & Discord Bots" },
+      { title: "Boundless Productions — Games & Discord Bots" },
       { name: "theme-color", content: "#ffffff" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Boundless Production" },
-      { property: "og:title", content: "Boundless Production" },
+      { property: "og:site_name", content: "Boundless Productions" },
+      { property: "og:title", content: "Boundless Productions" },
       { property: "og:description", content: OG_DESCRIPTION },
       { property: "og:url", content: SITE_URL },
       { property: "og:image", content: `${SITE_URL}/og.jpg?v=2` },
@@ -46,13 +46,13 @@ export const Route = createRootRoute({
       { property: "og:image:height", content: "630" },
       { name: "google-adsense-account", content: "ca-pub-4630325130876570" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Boundless Production" },
+      { name: "twitter:title", content: "Boundless Productions" },
       { name: "twitter:description", content: OG_DESCRIPTION },
       { name: "twitter:image", content: `${SITE_URL}/og.jpg?v=2` },
       {
         name: "description",
         content:
-          "Boundless Production is an independent studio making games and Discord bots — including BleachDex, where souls spawn in your server.",
+          "Boundless Productions is an independent studio making games and Discord bots — including BleachDex, where souls spawn in your server.",
       },
     ],
     links: [

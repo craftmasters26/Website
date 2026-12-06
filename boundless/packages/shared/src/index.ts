@@ -35,6 +35,8 @@ export * from './timed';
 export * from './social';
 export * from './socialOptions';
 export * from './xp';
+export * from './statsFormat';
+export * from './serverstats';
 export * from './leaderboard';
 export * from './birthdays';
 export * from './economy';

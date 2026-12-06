@@ -1,12 +1,12 @@
 const APP_NAME = "BleachDex";
 
 const PAGE_TITLES: Record<string, string> = {
-  "/": "Boundless Production — Games & Discord Bots",
+  "/": "Boundless Productions — Games & Discord Bots",
   "/bleachdex": APP_NAME,
-  "/about": "About — Boundless Production",
-  "/what-we-make": "What we make — Boundless Production",
-  "/projects": "Projects — Boundless Production",
-  "/contact-us": "Contact — Boundless Production",
+  "/about": "About — Boundless Productions",
+  "/what-we-make": "What we make — Boundless Productions",
+  "/projects": "Projects — Boundless Productions",
+  "/contact-us": "Contact — Boundless Productions",
   "/bleachdex/list": `List · ${APP_NAME}`,
   "/bleachdex/commands": `Commands · ${APP_NAME}`,
   "/bleachdex/premium": `Premium · ${APP_NAME}`,

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/boundless/legal-notice")({
   component: Page,
 });
 
-const OPERATOR = ((import.meta.env.VITE_OPERATOR_NAME as string | undefined) ?? "Boundless Production").trim();
+const OPERATOR = ((import.meta.env.VITE_OPERATOR_NAME as string | undefined) ?? "Boundless Productions").trim();
 
 function Page() {
   const L = en.legal.notice;

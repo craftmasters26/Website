@@ -219,7 +219,7 @@ export function SiteHeader() {
 
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <a href={SITE_URL} className="hidden font-mono text-[11.5px] text-bone-faint underline-offset-4 hover:text-bone hover:underline xl:inline">
-            ← Boundless Production
+            ← Boundless Productions
           </a>
           <ThemeToggle />
           <HeaderAuth />
@@ -270,7 +270,7 @@ export function SiteFooter() {
         </span>
         <div className="flex flex-wrap gap-5 text-[13px] text-bone-dim">
           <a href={SITE_URL} className="hover:text-azure-bright">
-            Boundless Production
+            Boundless Productions
           </a>
           <Link to="/bleachdex/list" className="hover:text-azure-bright">
             List

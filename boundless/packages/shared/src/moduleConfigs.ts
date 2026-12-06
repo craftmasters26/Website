@@ -25,6 +25,7 @@ import { TIMED_ID, TIMED_LIMITS, TIMED_STYLES, validTimedSchedule, validateTimed
 import { BASIC_COUNTER_KINDS, COUNTER_FORMATS, COUNTER_LIMITS, SOCIAL_COUNTER_PROVIDERS, validateTemplate } from './counters';
 import { LIMITS } from './limits';
 import { XpConfigSchema } from './xp';
+import { ServerStatsConfigSchema } from './serverstats';
 import { BirthdaysConfigSchema } from './birthdays';
 import { EconomyConfigSchema } from './economy';
 import { GiveawaysConfigSchema } from './giveaways';
@@ -582,4 +583,5 @@ export function registerModuleSchemas(registry: ModuleSchemaRegistry = moduleSch
   if (!registry.has('suggestions')) registry.register('suggestions', SuggestionsConfigSchema);
   if (!registry.has('autoconfig')) registry.register('autoconfig', AutoconfigConfigSchema);
   if (!registry.has('timedmessages')) registry.register('timedmessages', TimedMessagesConfigSchema);
+  if (!registry.has('serverstats')) registry.register('serverstats', ServerStatsConfigSchema);
 }

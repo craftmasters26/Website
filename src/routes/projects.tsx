@@ -10,9 +10,9 @@ export const Route = createFileRoute("/projects")({
   },
   head: () =>
     seo({
-      title: "Projects — Boundless Production",
+      title: "Projects — Boundless Productions",
       description:
-        "Everything Boundless Production is making: BleachDex, our live Discord collection game, and the games and bots currently in development.",
+        "Everything Boundless Productions is making: BleachDex and Boundless Bot, our live Discord projects, and the games currently in development.",
       path: "/projects",
     }),
   component: Projects,

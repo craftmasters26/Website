@@ -23,7 +23,7 @@ export const en = {
     sections: [
       { id: "protection", title: "Protection", body: "Stops raids and nukes while they happen, then puts back what they changed.", points: ["Anti-nuke with automatic restore", "Anti-raid and one-command lockdown", "Bot quarantine and member verification", "AutoMod for spam, links, phishing and more"] },
       { id: "management", title: "Server management", body: "Run the server without a wall of manual rules.", points: ["Moderation with cases and event logs", "Tickets with transcripts", "Reaction roles, welcome messages, invite tracker", "Automations and custom commands"] },
-      { id: "utilities", title: "Utilities", body: "The small tools every community ends up needing.", points: ["Polls and a visual embed builder", "Channel stats counters", "Temporary voice channels", "Timed messages and a search command"] },
+      { id: "utilities", title: "Utilities", body: "The small tools every community ends up needing.", points: ["Polls and a visual embed builder", "Channel stats counters", "Temporary voice channels", "Timed messages and a search command", "Server statistics cards for messages, voice and emoji"] },
       { id: "social", title: "Social alerts", body: "Post new videos, streams and posts where your members will see them.", points: ["YouTube, Twitch, Kick, Reddit and Bluesky", "X, Instagram and TikTok", "RSS feeds and podcasts"] },
       { id: "engagement", title: "Engagement and fun", body: "Give members a reason to stay.", points: ["XP, levels and public leaderboards", "Economy with a server store", "Giveaways, achievements and a starboard", "Birthdays, and a bot you can rename and restyle"] },
     ],
@@ -67,7 +67,7 @@ export const en = {
       groups: [
         { title: "Protection", items: ["Anti-nuke with automatic restore", "Backups of roles, channels, permissions and recent messages", "Anti-raid and lockdown", "Bot quarantine", "Member verification with a button or an image captcha", "Staff guard", "Anti-impersonation", "AutoMod: spam, links, phishing, bad words, NSFW, mentions and more", "Event logging in 13 categories", "Multi-server network with shared bans and logs"] },
         { title: "Server management", items: ["Automations", "Custom commands", "Moderation", "Reaction roles", "Tickets with transcripts of deleted tickets", "Welcome and goodbye messages", "Invite tracker"] },
-        { title: "Utilities", items: ["Polls", "Embed messages", "Search anything command", "Basic channel stats counters", "Social channel stats counters", "Temporary channels", "Timed messages"] },
+        { title: "Utilities", items: ["Polls", "Embed messages", "Search anything command", "Basic channel stats counters", "Social channel stats counters", "Temporary channels", "Timed messages", "Server statistics with picture cards (b?server, b?u, b?leaderboard)"] },
         { title: "Social alerts", items: ["Subreddits", "Twitch accounts", "X accounts", "YouTube channels", "RSS feeds", "Instagram accounts", "TikTok accounts", "Bluesky accounts", "Kick accounts", "Podcasts"] },
         { title: "Engagement and fun", items: ["XP and levels", "Economy and store items", "Giveaways", "Achievements", "Starboard", "Birthday messages", "Bot personalizer", "Custom prefix", "Leaderboard vanity URL", "Leaderboard join button"] },
       ],

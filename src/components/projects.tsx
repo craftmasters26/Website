@@ -2,7 +2,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Bot, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { botAvatar } from "@/assets";
-import { BLEACHDEX_URL } from "@/lib/site";
+import { BLEACHDEX_URL, BOUNDLESS_URL, boundlessInviteUrl } from "@/lib/site";
+import { BotMark } from "@/components/boundless/bot-mark";
 import { DISCORD_INVITE, SOULS, CRAFT_SOULS, WEAPONS } from "@/lib/catalog";
 import { BOUNDLESS_DISCORD } from "@/components/bp-layout";
 
@@ -42,14 +43,14 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "boundless",
-    name: "Boundless",
+    name: "Boundless Bot",
     kind: "bot",
-    status: "development",
+    status: "live",
     platform: "Discord",
     genre: "Discord bot",
     premise:
       "Tired of having 30 bots for 30 different things? Well forget that when you can have Boundless, an all in one bot that offers security, moderation, music, utility, engagement, and supporting features just for you if you choose to add it.\n\nJack of all traits, master of none? Nah, it's more like Jack of none, master of all.",
-    stage: "In development",
+    stage: "Live now",
   },
   {
     id: "scattered-stars",
@@ -106,33 +107,50 @@ function Status({ status }: { status: Project["status"] }) {
   );
 }
 
-function LiveCard() {
-  const p = PROJECTS[0];
+function LiveCard({ p }: { p: Project }) {
+  const isBleachdex = p.id === "bleachdex";
+  const addHref = isBleachdex ? DISCORD_INVITE : boundlessInviteUrl();
+  const exploreHref = isBleachdex ? BLEACHDEX_URL : BOUNDLESS_URL;
   return (
-    <article className="showcase p-7 md:p-10 md:col-span-3">
-      <div className="grid items-center gap-8 md:grid-cols-[auto_1fr_auto]">
-        <img
-          src={botAvatar}
-          alt=""
-          width={112}
-          height={112}
-          className="size-28 rounded-2xl border border-white/15 object-cover"
-        />
-        <div>
+    <article className="showcase p-6 sm:p-7 md:col-span-3 md:p-10">
+      <div className="grid items-center gap-6 md:grid-cols-[auto_1fr_auto] md:gap-8">
+        {isBleachdex ? (
+          <img
+            src={botAvatar}
+            alt=""
+            width={112}
+            height={112}
+            className="size-24 rounded-2xl border border-white/15 object-cover md:size-28"
+          />
+        ) : (
+          <span
+            className="flex size-24 items-center justify-center rounded-2xl border border-white/15 bg-[#0b1020] text-white md:size-28"
+            aria-hidden="true"
+          >
+            <BotMark size={64} />
+          </span>
+        )}
+        <div className="min-w-0">
           <span className="status-chip status-chip-live">Live</span>
           <p className="showcase-label mt-4">{p.platform} · {p.genre}</p>
-          <h2 className="mt-1 font-serif text-[34px]">{p.name}</h2>
+          <h2 className="mt-1 font-serif text-[30px] sm:text-[34px]">{p.name}</h2>
           <Premise text={p.premise} className="max-w-prose text-[16px] leading-7" />
-          <p className="mt-4 font-mono text-[12.5px] text-[#9fb3d6]">
-            {SOULS.length + CRAFT_SOULS.length} characters · {WEAPONS.length} weapons
-          </p>
+          {isBleachdex ? (
+            <p className="mt-4 font-mono text-[12.5px] text-[#9fb3d6]">
+              {SOULS.length + CRAFT_SOULS.length} characters · {WEAPONS.length} weapons
+            </p>
+          ) : (
+            <p className="mt-4 font-mono text-[12.5px] text-[#9fb3d6]">
+              Security · Moderation · Music · Utility · Engagement
+            </p>
+          )}
         </div>
-        <div className="flex flex-col gap-3">
-          <a href={DISCORD_INVITE} target="_blank" rel="noreferrer" className="btn btn-sun">
+        <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
+          <a href={addHref} target="_blank" rel="noreferrer" className="btn btn-sun">
             Add to Discord
           </a>
-          <a href={BLEACHDEX_URL} className="btn btn-ghost-night">
-            Explore BleachDex
+          <a href={exploreHref} className="btn btn-ghost-night">
+            Explore {p.name}
           </a>
         </div>
       </div>
@@ -194,18 +212,20 @@ export function ProjectsBrowser({ initial = "all" }: { initial?: ProjectFilter }
         <p className="text-bone-dim">Nothing here yet.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-3">
-          {shown.map((p) => (p.id === "bleachdex" ? <LiveCard key={p.id} /> : <DevCard key={p.id} p={p} />))}
+          {shown.map((p) => (p.status === "live" ? <LiveCard key={p.id} p={p} /> : <DevCard key={p.id} p={p} />))}
         </div>
       )}
     </div>
   );
 }
 
-/** Home page version: the live project large, the in-development ones smaller. */
+/** Home page version: the live projects large, the in-development ones smaller. */
 export function ProjectsSummary(): ReactNode {
   return (
     <div className="grid gap-6">
-      <LiveCard />
+      {PROJECTS.filter((p) => p.status === "live").map((p) => (
+        <LiveCard key={p.id} p={p} />
+      ))}
       <div className="grid gap-6 md:grid-cols-2">
         {PROJECTS.filter((p) => p.status === "development").map((p) => (
           <DevCard key={p.id} p={p} />

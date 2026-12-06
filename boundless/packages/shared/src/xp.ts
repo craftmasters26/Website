@@ -33,6 +33,9 @@ export const XP_LIMITS = {
   stateCacheTtlMs: 30 * 60_000,
 } as const;
 
+/** What a new server gets until it sets its own text: "@user has reached level 3. GG!" (the picture is attached by default). */
+export const DEFAULT_LEVEL_UP_MESSAGE = '{user} has reached level **{level}**. GG!';
+
 export const LEVEL_UP_MODES = ['channel', 'dm', 'off'] as const;
 export type LevelUpMode = (typeof LEVEL_UP_MODES)[number];
 export const LEVEL_ROLE_MODES = ['stack', 'replace'] as const;
@@ -76,7 +79,9 @@ export const XpConfigSchema = z.object({
       mode: z.enum(LEVEL_UP_MODES).default('channel'),
       /** Where announcements go in `channel` mode. Empty: the channel the member was chatting in. */
       channelId: snowflake.nullable().default(null),
-      message: z.string().max(XP_LIMITS.levelUpTemplateMax).default('{user} reached level **{level}**!'),
+      message: z.string().max(XP_LIMITS.levelUpTemplateMax).default(DEFAULT_LEVEL_UP_MESSAGE),
+      /** Attach the "Level-up!" picture (avatar, old level and new level) to the announcement. */
+      card: z.boolean().default(true),
     })
     .default({}),
   levelRoles: z.array(z.object({ level: z.number().int().min(1).max(XP_LIMITS.maxLevel), roleId: snowflake })).max(LIMITS.levelRoles).default([]),

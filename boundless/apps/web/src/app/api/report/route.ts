@@ -14,4 +14,5 @@ export const POST = (request: Request) => handleIntake(request, {
     if (Object.keys(errors).length > 0) return { ok: false, fields: errors as Record<string, true> };
     return { ok: true, payload: { kind: input.kind, targetId: input.targetId.trim() || null, reason: input.reason.trim(), contact: input.contact.trim() || null } };
   },
+  embed: (p) => ({ title: 'Report', description: String(p.reason ?? ''), fields: [{ name: 'Kind', value: String(p.kind), inline: true }, { name: 'Target ID', value: String(p.targetId ?? 'none'), inline: true }, { name: 'Contact', value: String(p.contact ?? 'none given'), inline: true }] }),
 });

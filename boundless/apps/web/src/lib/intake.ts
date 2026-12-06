@@ -10,6 +10,11 @@ export interface IntakeOptions {
   parse: (raw: Record<string, unknown>) => Parsed;
   env?: Record<string, string | undefined>;
   fetchFn?: typeof fetch;
+  /**
+   * Fallback delivery to a private Discord channel (incoming webhook) when the bot API is not configured, has no such
+   * route, or is down. Uses BOUNDLESS_INTAKE_WEBHOOK_URL, then CONTACT_WEBHOOK_URL (the same webhook the website's forms use).
+   */
+  embed?: (payload: Record<string, unknown>) => { title: string; description: string; fields: Array<{ name: string; value: string; inline?: boolean }> };
 }
 
 const json = (body: unknown, status: number) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -37,15 +42,26 @@ export async function handleIntake(request: Request, opts: IntakeOptions): Promi
   const parsed = opts.parse(obj);
   if (!parsed.ok) return json({ error: 'invalid', fields: parsed.fields }, 400);
 
+  const fetchFn = opts.fetchFn ?? fetch;
+  const viaWebhook = async (): Promise<Response> => {
+    const url = (env.BOUNDLESS_INTAKE_WEBHOOK_URL || env.CONTACT_WEBHOOK_URL || '').trim();
+    if (!opts.embed || !url) return json({ error: 'unavailable' }, 503);
+    try {
+      const e = opts.embed(parsed.payload);
+      const res = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Boundless Bot', allowed_mentions: { parse: [] }, embeds: [{ ...e, color: 0x0959d4, timestamp: new Date().toISOString() }] }), signal: AbortSignal.timeout(6000) });
+      return res.ok ? json({ ok: true }, 202) : json({ error: 'failed' }, 502);
+    } catch { return json({ error: 'unavailable' }, 503); }
+  };
+
   const base = env.BOUNDLESS_API_URL, secret = env.INTERNAL_API_SECRET;
-  if (!base || !secret || secret.length < 32) return json({ error: 'unavailable' }, 503);
+  if (!base || !secret || secret.length < 32) return viaWebhook();
   const payload = JSON.stringify(parsed.payload);
   try {
-    const res = await (opts.fetchFn ?? fetch)(`${base.replace(/\/$/, '')}${opts.path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...signedHeaders(secret, 'POST', opts.path, payload) }, body: payload, signal: AbortSignal.timeout(5000) });
-    if (res.status === 404 || res.status === 501 || res.status === 503) return json({ error: 'unavailable' }, 503);
+    const res = await fetchFn(`${base.replace(/\/$/, '')}${opts.path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...signedHeaders(secret, 'POST', opts.path, payload) }, body: payload, signal: AbortSignal.timeout(5000) });
+    if (res.status === 404 || res.status === 501 || res.status === 503) return viaWebhook();
     if (res.status === 400) return json({ error: 'invalid' }, 400);
     if (res.status === 429) return json({ error: 'rate_limited' }, 429);
     if (!res.ok) return json({ error: 'failed' }, 502);
     return json({ ok: true }, 202);
-  } catch { return json({ error: 'unavailable' }, 503); }
+  } catch { return viaWebhook(); }
 }

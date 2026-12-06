@@ -81,6 +81,7 @@ export const MODULES: readonly ModuleDefinition[] = [
   m('socialcounters', 'utilities', ['Guilds']),
   m('tempchannels', 'utilities', ['Guilds', 'GuildVoiceStates']),
   m('timedmessages', 'utilities', ['Guilds']),
+  m('serverstats', 'utilities', ['Guilds', 'GuildMessages', 'GuildVoiceStates', 'MessageContent']),
   // Social alerts (run in the workers service; the bot only posts)
   m('socialalerts', 'social', ['Guilds']),
   // Engagement and fun

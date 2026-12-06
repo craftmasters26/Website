@@ -28,10 +28,20 @@ export const BOUNDLESS_URL = (rawBoundless || "https://boundlessproductions.org/
 const BOUNDLESS_BITS = [0, 1, 2, 4, 5, 6, 7, 10, 11, 13, 14, 15, 16, 18, 20, 24, 27, 28, 29, 34, 38, 40] as const;
 const DEFAULT_BOUNDLESS_PERMISSIONS = BOUNDLESS_BITS.reduce((acc, bit) => acc | (BigInt(1) << BigInt(bit)), BigInt(0)).toString();
 
-/** Discord "Add to Discord" link for the Boundless bot. Falls back to the support server until VITE_BOUNDLESS_CLIENT_ID is set. */
+/** The Boundless community and support server. */
+export const BOUNDLESS_SERVER_INVITE = "https://discord.gg/unmtvJxR9h";
+
+/**
+ * The Boundless Bot's Discord application (client) ID. Paste it between the quotes, or set VITE_BOUNDLESS_CLIENT_ID in the
+ * environment. Discord Developer Portal -> your application -> General Information -> Application ID.
+ * Until one is set, "Add to Discord" opens the support server so the button is never dead.
+ */
+const BOUNDLESS_CLIENT_ID = "1566035316312121387";
+
+/** Discord "Add to Discord" link for the Boundless bot. */
 export function boundlessInviteUrl(): string {
-  const id = ((import.meta.env.VITE_BOUNDLESS_CLIENT_ID as string | undefined) ?? "").trim();
-  if (!/^\d{15,22}$/.test(id)) return "https://discord.gg/RNp5d5TGPD";
+  const id = (((import.meta.env.VITE_BOUNDLESS_CLIENT_ID as string | undefined) ?? "").trim() || BOUNDLESS_CLIENT_ID).trim();
+  if (!/^\d{15,22}$/.test(id)) return BOUNDLESS_SERVER_INVITE;
   const p = new URLSearchParams({ client_id: id, permissions: ((import.meta.env.VITE_BOUNDLESS_PERMISSIONS as string | undefined) ?? "").trim() || DEFAULT_BOUNDLESS_PERMISSIONS, scope: "bot applications.commands" });
   return `https://discord.com/oauth2/authorize?${p.toString()}`;
 }

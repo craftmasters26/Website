@@ -1,77 +1,41 @@
-import type { Metadata } from 'next';
-import { SignOut } from '@/components/dashboard/SignOut';
-import { PageBody, PageHeader } from '@/components/marketing/Page';
-import { Card, EmptyState, ErrorState } from '@/components/ui/primitives';
-import { buttonClass } from '@/lib/buttonClass';
-import { loadGuildLists, refreshGuilds } from '@/lib/api/handlers';
-import { getPageSession } from '@/lib/auth/server';
-import type { GuildView } from '@/lib/auth/guilds';
-import { withBase } from '@/lib/basePath';
-import { fill, getDict } from '@/lib/i18n';
-import { localeFrom, type LangParams } from '@/lib/page';
-import { pagePath } from '@/lib/site';
+import { ModuleCards } from '@/components/dashboard/ModuleCards';
+import { Badge, EmptyState, ErrorState } from '@/components/ui/primitives';
+import { moduleLocked } from '@/lib/dashboard/lock';
+import { PAGES, SECTIONS, pickTitle } from '@/lib/dashboard/registry';
+import { loadGuildPage } from '@/lib/dashboard/server';
 
-export const metadata: Metadata = { title: 'Dashboard | Boundless', robots: { index: false, follow: false } };
+type Row = Record<string, unknown>;
+const when = (v: unknown, locale: string): string => { const d = new Date(String(v ?? '')); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale); };
 
-function Server({ guild, href, action, primary }: { guild: GuildView; href: string; action: string; primary?: boolean }) {
+export default async function Overview({ params }: { params: Promise<{ lang: string; guildId: string }> }) {
+  const { lang, guildId } = await params;
+  const g = await loadGuildPage(lang, guildId);
+  const d = g.t.dash;
+  if (!g.settings) return <ErrorState title={d.unavailable} body="" />;
+  const sections = SECTIONS.map((s) => ({
+    title: pickTitle(s.title, g.locale),
+    cards: PAGES.filter((p) => p.section === s.id).map((p) => ({
+      id: p.id, module: p.module, title: pickTitle(p.title, g.locale),
+      href: p.id === 'leaderboard' ? `${g.base}/leaderboard` : `${g.base}/m/${p.id}`,
+      enabled: g.settings?.modules[p.module]?.enabled ?? false, locked: moduleLocked(p.module, g.access),
+    })),
+  }));
+  const [reqs, nuke, raid] = await Promise.all([g.deps.bot.listRequests(guildId, 8), g.deps.bot.resource(guildId, 'logs', { module: 'antinuke', limit: '5' }), g.deps.bot.resource(guildId, 'logs', { module: 'antiraid', limit: '5' })]);
+  const items = (r: { ok: boolean; data?: unknown }): Row[] => { const x = r.ok ? (r.data as { items?: unknown } | null) : null; return x && Array.isArray(x.items) ? (x.items as Row[]) : []; };
+  const incidents = [...items(nuke), ...items(raid)].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
   return (
-    <li>
-      <Card className="flex h-full flex-col items-center gap-3 text-center">
-        {guild.iconUrl
-          ? <img src={guild.iconUrl} alt="" width={72} height={72} className="h-[72px] w-[72px] rounded-full" />
-          : <span aria-hidden className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-raised text-step-2 font-bold">{guild.name.slice(0, 1).toUpperCase()}</span>}
-        <span className="w-full truncate font-semibold">{guild.name}</span>
-        <a className={buttonClass(primary ? 'primary' : 'secondary', 'sm', 'mt-auto')} href={href}>{action}</a>
-      </Card>
-    </li>
-  );
-}
-
-const GRID = 'mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4';
-
-/** The server picker: sign in with Discord, then choose a server to set up or one to add the bot to. */
-export default async function Servers({ params, searchParams }: LangParams & { searchParams: Promise<{ error?: string }> }) {
-  const locale = await localeFrom(params);
-  const t = getDict(locale);
-  const a = t.auth;
-  const s = await getPageSession();
-  if (!s) {
-    const { error } = await searchParams;
-    return (
-      <>
-        <PageHeader title={a.loginTitle} intro={a.loginIntro} />
-        <PageBody>
-          {error ? <p role="alert" className="mb-4 text-danger">{error === 'denied' ? a.errorDenied : a.errorFailed}</p> : null}
-          <a className={buttonClass('primary', 'lg')} href={withBase(`/api/auth/login?returnTo=${encodeURIComponent(pagePath(locale, 'dashboard'))}`)}>{a.loginButton}</a>
-        </PageBody>
-      </>
-    );
-  }
-  // A server added a moment ago should show up on reload (the refresh is rate limited inside).
-  const session = await refreshGuilds(s.deps, { id: s.id, session: s.session, setCookie: null });
-  const lists = await loadGuildLists(s.deps, session);
-  return (
-    <>
-      <PageHeader title={a.manageTitle} intro={a.manageIntro} />
-      <PageBody>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted">{fill(a.signedInAs, { name: session.username })}</p>
-          <SignOut csrf={session.csrf} labels={{ logout: a.logout, logoutAll: a.logoutAll }} />
-        </div>
-        {!lists ? <ErrorState title={a.unavailable} body="" /> : (
-          <>
-            {lists.manageable.length === 0 ? <EmptyState title={a.noServers} body="" /> : (
-              <ul className={GRID}>{lists.manageable.map((g) => <Server key={g.id} guild={g} href={pagePath(locale, `dashboard/${g.id}`)} action={a.manage} primary />)}</ul>
-            )}
-            {lists.invitable.length > 0 ? (
-              <section className="mt-12">
-                <h2 className="text-step-2">{a.inviteTitle}</h2><p className="text-muted">{a.inviteIntro}</p>
-                <ul className={GRID}>{lists.invitable.map((g) => <Server key={g.id} guild={g} href={g.inviteUrl} action={a.invite} />)}</ul>
-              </section>
-            ) : null}
-          </>
-        )}
-      </PageBody>
-    </>
+    <div className="flex flex-col gap-10">
+      <h1 className="text-step-3 font-bold">{d.overview}</h1>
+      <ModuleCards guildId={guildId} csrf={g.csrf} sections={sections} t={d} />
+      <section aria-labelledby="i"><h2 id="i" className="mb-3 text-step-1 font-semibold">{d.incidents}</h2>
+        {incidents.length === 0 ? <EmptyState title={d.noData} body="" /> : <ul className="flex flex-col gap-2">{incidents.map((r, i) => <li key={String(r.id ?? i)} className="flex justify-between gap-3 border-b border-line py-2"><span>{String(r.module ?? '')} · {String(r.action ?? '')}</span><span className="text-muted">{when(r.createdAt, g.locale)}</span></li>)}</ul>}</section>
+      <section aria-labelledby="r"><h2 id="r" className="mb-3 text-step-1 font-semibold">{d.requests}</h2>
+        {!reqs.ok || reqs.data.length === 0 ? <EmptyState title={d.noRequests} body="" /> : <ul className="flex flex-col gap-2">{reqs.data.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-2">
+            <span>{r.module}</span>
+            <span className="flex items-center gap-3"><Badge tone={r.status === 'applied' ? 'ok' : r.status === 'refused' ? 'danger' : 'warn'}>{r.status === 'applied' ? d.applied : r.status === 'refused' ? d.refused : d.pending.replace('…', '')}</Badge><span className="text-muted">{when(r.createdAt, g.locale)}</span></span>
+            {r.status === 'refused' ? <span className="w-full text-step--1 text-muted">{(r.refusalCode && (d.refusals as Record<string, string>)[r.refusalCode]) || r.refusalMessage}</span> : null}
+          </li>))}</ul>}</section>
+    </div>
   );
 }
