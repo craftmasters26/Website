@@ -10,7 +10,7 @@ const list = (category: HelpCategory, names: string[]): Array<[string, HelpCateg
 /** Slash command name -> help category. A command missing here falls into `general` (a test keeps this list complete). */
 export const COMMAND_CATEGORY: Readonly<Record<string, HelpCategory>> = Object.fromEntries([
   ...list('general', ['help', 'ping', 'status', 'about', 'language', 'config', 'autoconfig', 'diagnostic', 'prefix', 'personalize']),
-  ...list('protection', ['antinuke', 'backup', 'raid', 'lockdown', 'unlock', 'bots', 'verification', 'staffguard', 'automod', 'logs', 'network']),
+  ...list('protection', ['antinuke', 'backup', 'raid', 'lockdown', 'unlock', 'bots', 'verification', 'staffguard', 'automod', 'logs', 'network', 'appeal']),
   ...list('management', ['ban', 'kick', 'warn', 'timeout', 'softban', 'tempban', 'unban', 'purge', 'slowmode', 'lockchannel', 'unlockchannel', 'nickname', 'case', 'history', 'notes', 'automation', 'customcommand', 'reactionroles', 'ticket', 'ticketpanel', 'welcome', 'invites']),
   ...list('utilities', ['poll', 'embed', 'search', 'searchsettings', 'counters', 'socialcounters', 'tempchannels', 'voice', 'timedmessage']),
   ...list('social', ['alerts']),

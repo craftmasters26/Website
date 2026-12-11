@@ -15,6 +15,8 @@ interface Props {
   target: 'module' | 'core'; module: string; title: string;
   enabled: boolean; config: Record<string, unknown>; tree: Node | null; directory: Directory | null;
   locked: boolean; usage: UsageRow[]; note?: string; children?: ReactNode;
+  /** The page already has its own switch for the module: draw only the form. */
+  compact?: boolean;
 }
 
 /** Settings of one module: enable switch, a form drawn from the bot's schema, limits, and the unsaved-changes bar. */
@@ -58,7 +60,7 @@ export function ModuleEditor(p: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      {p.target === 'module' ? (
+      {p.target === 'module' && !p.compact ? (
         <section aria-label={p.title}>
           <FeatureRow label={p.title} description={p.locked ? t.lockedBody : undefined} status={enabled ? { kind: 'enabled' } : { kind: 'disabled' }} locked={p.locked} labels={rowLabels}
             control={<Toggle checked={enabled} onChange={setEnabled} label={t.moduleOn} hideLabel disabled={p.locked || busy} />} />

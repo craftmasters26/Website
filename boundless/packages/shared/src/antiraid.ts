@@ -294,7 +294,7 @@ export function planLockdown(settings: RaidSettings['lockdown'], facts: Lockdown
 
 // ------------------------------------------------------------------ lockdown state
 
-export const LOCKDOWN_TRIGGERS = ['wave', 'coordinated', 'manual'] as const;
+export const LOCKDOWN_TRIGGERS = ['wave', 'coordinated', 'manual', 'mentions'] as const;
 export type LockdownTrigger = (typeof LOCKDOWN_TRIGGERS)[number];
 
 /** Kept in Redis while a server is locked. It holds what to put back, so an unlock works after a restart. */

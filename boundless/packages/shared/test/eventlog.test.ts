@@ -2,31 +2,57 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LOGGING_SETTINGS,
   LOG_CATEGORIES,
+  LOG_EVENT_CATEGORIES,
   LOG_EVENT_CATEGORY,
   LOG_EVENT_KINDS,
+  LOG_SWITCHABLE_KINDS,
+  LOG_TYPE_CATEGORIES,
   categoryOf,
   diffFields,
   diffIds,
   diffPermissionBits,
+  isEventEnabled,
   moderationCategory,
   normalizeLoggingSettings,
   resolveRoute,
   sampleKindOf,
   shouldSkip,
 } from '../src/eventlog';
+import { LoggingConfigSchema } from '../src/moduleConfigs';
 
 const CH = '100000000000000001';
 const CH2 = '100000000000000002';
 const ROLE = '100000000000000009';
 
 describe('event log catalog', () => {
-  it('has the 13 categories and every kind belongs to one of them', () => {
-    expect(LOG_CATEGORIES).toHaveLength(13);
+  it('has the 21 categories (12 event groups + 9 log types) and every kind belongs to one of them', () => {
+    expect(LOG_CATEGORIES).toHaveLength(21);
+    expect(LOG_TYPE_CATEGORIES).toHaveLength(9);
+    expect(LOG_EVENT_CATEGORIES).toHaveLength(12);
+    expect(LOG_CATEGORIES.length + 1).toBeLessThanOrEqual(25); // `/logs channel` lists them plus "all" as Discord choices
     for (const kind of LOG_EVENT_KINDS) expect(LOG_CATEGORIES.includes(categoryOf(kind))).toBe(true);
   });
   it('gives every category at least one kind, so `/logs test` always has a sample', () => {
     for (const c of LOG_CATEGORIES) expect(LOG_EVENT_KINDS.some((k) => LOG_EVENT_CATEGORY[k] === c)).toBe(true);
     expect(categoryOf(sampleKindOf('bans'))).toBe('bans');
+  });
+});
+
+describe('per-event switches', () => {
+  it('has every event of the log screens, each in a group that can be switched', () => {
+    for (const k of ['message.pin', 'message.unpin', 'member.prune', 'member.update', 'voice.disconnect', 'channel.overwriteCreate', 'channel.overwriteUpdate', 'channel.overwriteDelete', 'thread.create', 'thread.update', 'thread.delete', 'invite.update', 'webhook.create', 'webhook.update', 'webhook.delete', 'event.create', 'event.update', 'event.delete', 'sticker.create', 'emoji.delete', 'ban.add', 'ban.remove', 'bot.add', 'role.create', 'server.update', 'channel.create'] as const) {
+      expect(LOG_SWITCHABLE_KINDS).toContain(k);
+    }
+    for (const k of LOG_SWITCHABLE_KINDS) expect(LOG_EVENT_CATEGORIES as readonly string[]).toContain(categoryOf(k));
+  });
+  it('a kind nobody switched is on, and only explicit false turns it off', () => {
+    const s = normalizeLoggingSettings({ events: { 'message.pin': false, 'thread.create': true, nonsense: false, 'role.create': 'no' } });
+    expect(isEventEnabled(s, 'message.pin')).toBe(false);
+    expect(isEventEnabled(s, 'thread.create')).toBe(true);
+    expect(isEventEnabled(s, 'role.create')).toBe(true);
+    expect(Object.keys(s.events)).toEqual(['message.pin', 'thread.create']);
+    expect(LoggingConfigSchema.parse({ events: { 'message.pin': false } }).events).toEqual({ 'message.pin': false });
+    expect(LoggingConfigSchema.safeParse({ events: { bogus: false } }).success).toBe(false);
   });
 });
 

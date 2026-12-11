@@ -8,8 +8,8 @@ const CONTACT: Record<string, string> = { en: 'Contact', fr: 'Contact', es: 'Con
 
 export function Footer({ t, locale }: { t: Dict; locale: Locale }) {
   const groups = [
-    { title: t.footer.product, links: [['features', t.nav.features], ['guide', t.nav.guide], ['commands', t.nav.commands], ['docs', t.nav.docs], ['changelog', t.nav.changelog], ['status', t.nav.status]] },
-    { title: t.footer.help, links: [['support', t.nav.support], ['contact', CONTACT[locale] ?? 'Contact'], ['security', t.nav.security], ['appeal', t.footer.appeal], ['reputation', t.footer.reputation]] },
+    { title: t.footer.product, links: [['docs', t.nav.docs]] },
+    { title: t.footer.help, links: [['contact', CONTACT[locale] ?? 'Contact'], ['security', t.nav.security], ['appeal', t.footer.appeal], ['reputation', t.footer.reputation]] },
     { title: t.footer.legal, links: [['terms', t.footer.terms], ['privacy', t.footer.privacy], ['cookies', t.footer.cookies], ['legal-notice', t.footer.notice]] },
   ] as const;
   return (

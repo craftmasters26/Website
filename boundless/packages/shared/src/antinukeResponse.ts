@@ -229,6 +229,7 @@ export const MAINTENANCE_SUSPENDABLE: ReadonlySet<NukeAction> = new Set<NukeActi
   'rolePositionEdit',
   'webhookCreate',
   'webhookEdit',
+  'webhookDelete',
   'emojiDelete',
   'stickerDelete',
 ]);

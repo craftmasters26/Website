@@ -185,7 +185,7 @@ function Home() {
         <div className="wrap">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-10">
             <h2 className="max-w-xl font-serif text-[38px] leading-tight">
-              3 daily pulls, 1 weekly pull — plus 2 more for watching ads.
+              3 daily pulls and 1 weekly pull.
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-7">

@@ -50,7 +50,6 @@ function Home() {
           <p className="mt-5 max-w-2xl text-[16px] leading-8 text-bone-dim">{H.heroBody}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={add} className="btn btn-fill" target="_blank" rel="noreferrer">{H.ctaAdd}</a>
-            <Link to="/boundless/features" className="btn btn-outline">{H.ctaFeatures}</Link>
           </div>
           <LiveStats />
         </div>

@@ -91,7 +91,7 @@ export const MODULES: readonly ModuleDefinition[] = [
   m('achievements', 'engagement', ['Guilds', 'GuildMessages']),
   m('starboard', 'engagement', ['Guilds', 'GuildMessages', 'GuildMessageReactions', 'MessageContent']),
   m('suggestions', 'engagement', ['Guilds']),
-  m('xp', 'engagement', ['Guilds', 'GuildMessages', 'GuildVoiceStates', 'MessageContent']),
+  m('xp', 'engagement', ['Guilds', 'GuildMessages', 'GuildMessageReactions', 'GuildVoiceStates', 'MessageContent']),
   m('leaderboard', 'engagement', ['Guilds']),
   // Platform (core features that still follow the module contract)
   m('personalizer', 'platform', ['Guilds'], { defaultEnabled: true }),

@@ -6,15 +6,7 @@ import { BotMark } from "@/components/boundless/bot-mark";
 import { SITE_URL, boundlessInviteUrl } from "@/lib/site";
 import { en } from "@/lib/boundless/copy";
 
-const LINKS = [
-  { to: "/boundless", label: "Home" },
-  { to: "/boundless/features", label: "Features" },
-  { to: "/boundless/guide", label: "Guide" },
-  { to: "/boundless/commands", label: "Commands" },
-  { to: "/boundless/changelog", label: "Changelog" },
-  { to: "/boundless/status", label: "Status" },
-  { to: "/boundless/support", label: "Support" },
-] as const;
+const LINKS = [{ to: "/boundless", label: "Home" }] as const;
 
 /** The dashboard is the separate Next.js app (boundless/ folder): a plain link, not a router Link. */
 const DASHBOARD = "/boundless/en/dashboard";
@@ -53,7 +45,7 @@ export function BoundlessHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-void/85 backdrop-blur">
       <div className="wrap flex h-16 items-center justify-between gap-3">
         <BotBrand />
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Boundless Bot">
+        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Boundless Bot">
           {LINKS.map((l) => (
             <Link
               key={l.to}
@@ -65,13 +57,13 @@ export function BoundlessHeader() {
               {l.label}
             </Link>
           ))}
+          {/* .btn is unlayered CSS, so Tailwind's plain `hidden` loses to it: the ! forces the utility to win. */}
+          <a href={DASHBOARD} className="btn btn-outline !ml-1 !px-4 !py-2">
+            {en.nav.dashboard}
+          </a>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          {/* .btn is unlayered CSS, so Tailwind's plain `hidden` loses to it: the ! forces the utility to win. */}
-          <a href={DASHBOARD} className="btn btn-outline !hidden !px-4 !py-2 md:!inline-flex">
-            {en.nav.dashboard}
-          </a>
           <a
             href={boundlessInviteUrl()}
             className="btn btn-fill !hidden !px-4 !py-2 md:!inline-flex"
@@ -82,7 +74,7 @@ export function BoundlessHeader() {
           </a>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-line-bright text-bone xl:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-lg border border-line-bright text-bone md:hidden"
             aria-label={open ? en.nav.closeMenu : en.nav.menu}
             aria-expanded={open}
             aria-controls="bb-mobile-nav"
@@ -95,7 +87,7 @@ export function BoundlessHeader() {
       {open ? (
         <nav
           id="bb-mobile-nav"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-void px-5 py-4 xl:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-void px-5 py-4 md:hidden"
           aria-label="Boundless Bot mobile"
         >
           <div className="mx-auto flex max-w-xl flex-col gap-1">

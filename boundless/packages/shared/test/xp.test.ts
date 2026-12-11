@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_XP_FORMULA,
   LIMITS,
   XP_LIMITS,
   XpConfigSchema,
   applyManual,
   applyMultiplier,
   computeMultiplier,
+  effortMultiplier,
+  formulaOf,
+  isChannelKindAllowed,
+  maxLevelOf,
+  messageBaseXp,
+  voiceRange,
+  wordCount,
   isXpExcluded,
   levelFromXp,
   levelProgress,
@@ -151,5 +159,103 @@ describe('manual tools and import', () => {
     const r = parseXpImport(lines);
     expect(r.rows).toHaveLength(XP_LIMITS.importMaxRows);
     expect(r.truncated).toBe(true);
+  });
+});
+
+describe('level formula', () => {
+  it('keeps the original curve by default and the new curves agree with their own steps', () => {
+    expect(DEFAULT_XP_FORMULA).toEqual({ curve: 'classic', multiplier: 1, maxLevel: null });
+    for (const curve of ['classic', 'linear', 'quadratic', 'exponential'] as const) {
+      const f = { curve, multiplier: 1.5, maxLevel: null };
+      for (let l = 0; l <= 80; l++) expect(totalXpForLevel(l + 1, f) - totalXpForLevel(l, f)).toBe(xpToNext(l, f));
+      for (const l of [1, 7, 40, 80]) {
+        expect(levelFromXp(totalXpForLevel(l, f), f)).toBe(l);
+        expect(levelFromXp(totalXpForLevel(l, f) - 1, f)).toBe(l - 1);
+      }
+      expect(Number.isSafeInteger(totalXpForLevel(XP_LIMITS.maxLevel, f))).toBe(true);
+    }
+  });
+
+  it('the multiplier scales the steps and the max level caps the level', () => {
+    expect(xpToNext(0, { curve: 'classic', multiplier: 2, maxLevel: null })).toBe(200);
+    const capped = { curve: 'classic', multiplier: 1, maxLevel: 5 } as const;
+    expect(maxLevelOf(capped)).toBe(5);
+    expect(levelFromXp(Number.MAX_SAFE_INTEGER, capped)).toBe(5);
+    expect(levelProgress(Number.MAX_SAFE_INTEGER, capped).fraction).toBe(1);
+    expect(applyManual(0, 'give', 1_000_000, capped)).toBe(totalXpForLevel(5, capped));
+  });
+
+  it('reads the formula out of a config', () => {
+    expect(formulaOf(normalizeXpConfig({ formula: { curve: 'linear', multiplier: 2, maxLevel: 50 } }))).toEqual({ curve: 'linear', multiplier: 2, maxLevel: 50 });
+    expect(formulaOf(normalizeXpConfig({}))).toEqual(DEFAULT_XP_FORMULA);
+  });
+});
+
+describe('new gain rules', () => {
+  const cfg = normalizeXpConfig({ multipliers: { roles: [{ roleId: R1, multiplier: 1.2 }, { roleId: R2, multiplier: 1.5 }], channels: [{ channelId: C1, multiplier: 1.1 }] } });
+
+  it('boosters take the best role unless stacking is on, then they add up', () => {
+    expect(computeMultiplier(cfg, [R1, R2], C1)).toBeCloseTo(1.65, 6);
+    expect(computeMultiplier({ ...cfg, boosters: { ...cfg.boosters, stack: true } }, [R1, R2], C1)).toBeCloseTo(1.8, 6);
+    expect(computeMultiplier({ ...cfg, boosters: { ...cfg.boosters, stack: true } }, [], null)).toBe(1);
+  });
+
+  it('the effort booster needs enough words or pictures', () => {
+    const on = { effort: { enabled: true, words: 25, images: 3, percent: 10 } };
+    expect(effortMultiplier(on, 30, 0)).toBeCloseTo(1.1, 6);
+    expect(effortMultiplier(on, 5, 3)).toBeCloseTo(1.1, 6);
+    expect(effortMultiplier(on, 5, 1)).toBe(1);
+    expect(effortMultiplier({ effort: { ...on.effort, enabled: false } }, 99, 9)).toBe(1);
+  });
+
+  it('counts words and pays per word', () => {
+    expect(wordCount('  one two   three ')).toBe(3);
+    expect(wordCount('   ')).toBe(0);
+    expect(messageBaseXp(normalizeXpConfig({ message: { mode: 'perWord', min: 1, max: 2 } }), 5)).toBe(10);
+    expect(messageBaseXp(normalizeXpConfig({ message: { min: 15, max: 15 } }), 5)).toBe(15);
+  });
+
+  it('allow mode lets only the listed channels earn, and an empty list never silences the server', () => {
+    const allow = { ignoredChannels: [C1], ignoredRoles: [], ignoredChannelsMode: 'allow' as const };
+    expect(isXpExcluded(allow, [], C1)).toBe(false);
+    expect(isXpExcluded(allow, [], U1)).toBe(true);
+    expect(isXpExcluded(allow, [], U1, C1)).toBe(false); // its category or parent channel is listed
+    expect(isXpExcluded({ ...allow, ignoredChannels: [] }, [], U1)).toBe(false);
+    expect(isXpExcluded({ ...allow, ignoredChannelsMode: 'block' as const }, [], C1)).toBe(true);
+  });
+
+  it('channel kinds follow the switches', () => {
+    const r = normalizeXpConfig({ restrictions: { threads: false, forum: true } });
+    expect(isChannelKindAllowed(r, 'thread')).toBe(false);
+    expect(isChannelKindAllowed(r, 'forum')).toBe(true);
+    expect(isChannelKindAllowed(r, 'text')).toBe(true);
+  });
+
+  it('voice uses perMinute give or take 2 until a range is set', () => {
+    expect(voiceRange({ perMinute: 10, min: null, max: null })).toEqual({ min: 8, max: 12 });
+    expect(voiceRange({ perMinute: 10, min: 15, max: 40 })).toEqual({ min: 15, max: 40 });
+    expect(voiceRange({ perMinute: 10, min: 30, max: 5 })).toEqual({ min: 5, max: 30 });
+  });
+
+  it('an old stored config still reads, and every new switch starts at a safe default', () => {
+    const c = normalizeXpConfig({ message: { min: 1, max: 2 }, voice: { perMinute: 7 } });
+    expect(c.reaction.enabled).toBe(false);
+    expect(c.autoReset).toBe(false);
+    expect(c.firstPlaceRoleId).toBeNull();
+    expect(c.highlights.weekly.enabled).toBe(false);
+    expect(c.restrictions).toEqual({ threads: true, forum: true, textInVoice: true, slashCommands: false });
+    expect(c.management).toEqual({ lockXpCommand: false, lockLeaderboardReset: false });
+  });
+});
+
+describe('level-up text tags', () => {
+  const vars = { user: '<@1>', name: 'Sam', level: 5, xp: 900, server: 'Home', earned: [{ name: 'Veteran', mention: '<@&9>' }] };
+  it('fills the Arcane-style tags and the old ones', () => {
+    expect(renderLevelUpMessage('{user.mention} / {user.name} / {user.level} / {user.xp}', vars)).toBe('<@1> / Sam / 5 / 900');
+    expect(renderLevelUpMessage('{user} {level} {xp} {server}', vars)).toBe('<@1> 5 900 Home');
+  });
+  it('shows the earned text once per role and nothing without one', () => {
+    expect(renderLevelUpMessage('{earned:You earned the {name} or {mention} role!}', vars)).toBe('You earned the Veteran or <@&9> role!');
+    expect(renderLevelUpMessage('GG {earned:You earned {name}}', { ...vars, earned: [] })).toBe('GG ');
   });
 });

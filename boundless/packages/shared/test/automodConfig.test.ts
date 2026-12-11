@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AutoModConfigSchema, ModuleSchemaRegistry, normalizeAutoModSettings, registerModuleSchemas } from '../src';
+import { AutoModConfigSchema, ModuleSchemaRegistry, normalizeAutoModSettings, normalizeHeatConfig, registerModuleSchemas } from '../src';
 
 describe('AutoMod config schema (needs real zod)', () => {
   it('accepts {} and fills the same defaults the reader uses', () => {
-    expect(AutoModConfigSchema.parse({})).toEqual(normalizeAutoModSettings({}));
+    // The ladder part and the Heat System part are read by two normalizers; together they match the schema.
+    expect(AutoModConfigSchema.parse({})).toEqual({ ...normalizeAutoModSettings({}), ...normalizeHeatConfig({}) });
   });
 
   it('registers for the automod module', () => {

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { moduleSchemas, snowflake, type ModuleSchemaRegistry } from './config';
 import { NUKE_ACTIONS, NUKE_PRESETS, THRESHOLD_LIMITS } from './antinuke';
 import { PUNISHMENTS } from './antinukeResponse';
+import { GUARD_LIMITS, NUKE_LIMIT_GROUPS, DEFAULT_NUKE_LIMITS, DEFAULT_QUARANTINE } from './antinukeGuard';
+import { AUTOMOD_MODES, DEFAULT_AUTO_TIMEOUTS, DEFAULT_HEAT_SETTINGS, DEFAULT_AUTO_LOCKDOWN, HEAT_LIMITS, defaultHeatFilters } from './heat';
 import { BACKUP_LIMITS } from './backup';
 import { BOTQ_LIMITS, DEFAULT_BOTQ_SETTINGS } from './botquarantine';
 import { DEFAULT_IMPERSONATION_SETTINGS, IMPERSONATION_ACTIONS, IMPERSONATION_ACT_ON, IMPERSONATION_LIMITS } from './antiimpersonation';
@@ -9,7 +11,7 @@ import { DEFAULT_STAFFGUARD_SETTINGS, STAFFGUARD_LIMITS } from './staffguard';
 import { DEFAULT_VERIFICATION_SETTINGS, REVERIFY_SOURCES, VERIFICATION_LIMITS, VERIFICATION_MODES } from './verification';
 import { AUTOMOD_LIMITS, DEFAULT_AUTOMOD_SETTINGS, LADDER_ACTIONS, RULE_ACTIONS, RULE_ID_PATTERN } from './automod';
 import { DEFAULT_MODERATION_SETTINGS, MOD_LIMITS } from './moderation';
-import { LOG_CATEGORIES, LOG_LIMITS } from './eventlog';
+import { LOG_CATEGORIES, LOG_EVENT_KINDS, LOG_LIMITS } from './eventlog';
 import { isTimeZone, AUTOMATION_ACTIONS, AUTOMATION_CONDITIONS, AUTOMATION_ID_PATTERN, AUTOMATION_LIMITS, AUTOMATION_TRIGGERS, validateAutomation } from './automations';
 import { CC_LIMITS, CC_NAME_PATTERN, CC_TYPES, validateCustomCommand } from './customcommands';
 import { DEFAULT_NETWORK_SETTINGS } from './network';
@@ -64,6 +66,16 @@ const ThresholdOverrideSchema = z
   })
   .strict();
 
+const nukeLimitSchema = (g: (typeof NUKE_LIMIT_GROUPS)[number]) =>
+  z
+    .object({
+      enabled: z.boolean().default(DEFAULT_NUKE_LIMITS[g].enabled),
+      minuteLimit: z.number().int().min(1).max(GUARD_LIMITS.minuteMax).default(DEFAULT_NUKE_LIMITS[g].minuteLimit),
+      hourLimit: z.number().int().min(1).max(GUARD_LIMITS.hourMax).default(DEFAULT_NUKE_LIMITS[g].hourLimit),
+      heat: z.number().int().min(0).max(GUARD_LIMITS.heatMax).default(DEFAULT_NUKE_LIMITS[g].heat),
+    })
+    .default({});
+
 /** Anti-nuke settings: a preset plus optional per-action overrides of count, window and on/off. */
 export const AntiNukeConfigSchema = z.object({
   preset: z.enum(NUKE_PRESETS).default('balanced'),
@@ -74,6 +86,32 @@ export const AntiNukeConfigSchema = z.object({
   revert: z.boolean().default(true),
   /** Start the restore job from the latest backup. */
   restore: z.boolean().default(true),
+  /** Per-event limits per minute and per hour, with the heat each action adds (the dashboard's cards). */
+  limits: z
+    .object({
+      kicksBans: nukeLimitSchema('kicksBans'),
+      roleCreations: nukeLimitSchema('roleCreations'),
+      roleDeletions: nukeLimitSchema('roleDeletions'),
+      channelCreations: nukeLimitSchema('channelCreations'),
+      channelDeletions: nukeLimitSchema('channelDeletions'),
+      webhookCreations: nukeLimitSchema('webhookCreations'),
+      webhookDeletions: nukeLimitSchema('webhookDeletions'),
+    })
+    .default({}),
+  /** A member prune counts as many kicks. */
+  detectPrunes: z.boolean().default(true),
+  /** Whoever changes the vanity URL is punished. */
+  guardVanity: z.boolean().default(false),
+  quarantine: z
+    .object({
+      enabled: z.boolean().default(DEFAULT_QUARANTINE.enabled),
+      strictMode: z.boolean().default(DEFAULT_QUARANTINE.strictMode),
+      strictMemberRole: z.boolean().default(DEFAULT_QUARANTINE.strictMemberRole),
+      monitorPublicRoles: z.boolean().default(DEFAULT_QUARANTINE.monitorPublicRoles),
+      monitorChannelPermissions: z.boolean().default(DEFAULT_QUARANTINE.monitorChannelPermissions),
+      whitelistUserIds: z.array(snowflake).max(GUARD_LIMITS.whitelistMax).default([]),
+    })
+    .default({}),
 });
 export type AntiNukeConfig = z.infer<typeof AntiNukeConfigSchema>;
 
@@ -184,6 +222,82 @@ export const VerificationConfigSchema = z.object({
 });
 export type VerificationConfig = z.infer<typeof VerificationConfigSchema>;
 
+const FilterActionSchema = z.enum(LADDER_ACTIONS);
+const durationMinutes = z.number().int().min(0).max(HEAT_LIMITS.durationMaxMinutes).default(0);
+const heatAmount = (d: number) => z.number().min(0).max(HEAT_LIMITS.heatPerHitMax).default(d);
+const heatFilterSchema = (enabled: boolean, heat: number) =>
+  z.object({ enabled: z.boolean().default(enabled), heat: heatAmount(heat), action: FilterActionSchema.default('timeout'), durationMinutes }).default({});
+const kindSchema = (heat: number) => z.object({ enabled: z.boolean().default(true), heat: heatAmount(heat) }).default({});
+const HF = defaultHeatFilters();
+
+const HeatSettingsSchema = z.object({
+  maxHeat: z.number().int().min(HEAT_LIMITS.maxHeatMin).max(HEAT_LIMITS.maxHeatMax).default(DEFAULT_HEAT_SETTINGS.maxHeat),
+  degradationPerSec: z.number().min(0).max(HEAT_LIMITS.degradationMax).default(DEFAULT_HEAT_SETTINGS.degradationPerSec),
+  resetAfterPunishment: z.boolean().default(DEFAULT_HEAT_SETTINGS.resetAfterPunishment),
+});
+const AutoTimeoutsSchema = z.object({
+  enabled: z.boolean().default(DEFAULT_AUTO_TIMEOUTS.enabled),
+  regularMinutes: z.number().int().min(1).max(HEAT_LIMITS.durationMaxMinutes).default(DEFAULT_AUTO_TIMEOUTS.regularMinutes),
+  capMinutes: z.number().int().min(1).max(HEAT_LIMITS.durationMaxMinutes).default(DEFAULT_AUTO_TIMEOUTS.capMinutes),
+  multiply: z.boolean().default(DEFAULT_AUTO_TIMEOUTS.multiply),
+  multiplierPercent: z.number().int().min(HEAT_LIMITS.multiplierMinPercent).max(HEAT_LIMITS.multiplierMaxPercent).default(DEFAULT_AUTO_TIMEOUTS.multiplierPercent),
+});
+const AutoLockdownSchema = z.object({
+  enabled: z.boolean().default(DEFAULT_AUTO_LOCKDOWN.enabled),
+  mentions: z
+    .object({
+      enabled: z.boolean().default(DEFAULT_AUTO_LOCKDOWN.mentions.enabled),
+      count: z.number().int().min(2).max(HEAT_LIMITS.lockdownMentionsMax).default(DEFAULT_AUTO_LOCKDOWN.mentions.count),
+      windowSec: z.number().int().min(1).max(HEAT_LIMITS.lockdownWindowMaxSec).default(DEFAULT_AUTO_LOCKDOWN.mentions.windowSec),
+    })
+    .default({}),
+});
+const punishmentFields = { action: FilterActionSchema.default('timeout'), durationMinutes };
+const HeatFiltersSchema = z.object({
+  regularMessage: heatFilterSchema(HF.regularMessage.enabled, HF.regularMessage.heat),
+  similarMessage: z
+    .object({ enabled: z.boolean().default(HF.similarMessage.enabled), heat: heatAmount(HF.similarMessage.heat), ratio: z.number().min(0.1).max(1).default(HF.similarMessage.ratio), ...punishmentFields })
+    .default({}),
+  emojis: heatFilterSchema(HF.emojis.enabled, HF.emojis.heat),
+  newLines: heatFilterSchema(HF.newLines.enabled, HF.newLines.heat),
+  zalgo: heatFilterSchema(HF.zalgo.enabled, HF.zalgo.heat),
+  characters: z
+    .object({ enabled: z.boolean().default(HF.characters.enabled), lowerHeat: z.number().min(0).max(100).default(HF.characters.lowerHeat), upperHeat: z.number().min(0).max(100).default(HF.characters.upperHeat), ...punishmentFields })
+    .default({}),
+  suspicion: heatFilterSchema(HF.suspicion.enabled, HF.suspicion.heat),
+  inactiveChannel: z
+    .object({ enabled: z.boolean().default(HF.inactiveChannel.enabled), heat: heatAmount(HF.inactiveChannel.heat), inactiveMessages: z.number().int().min(1).max(HEAT_LIMITS.inactiveMessagesMax).default(HF.inactiveChannel.inactiveMessages), ...punishmentFields })
+    .default({}),
+  mentions: z
+    .object({
+      enabled: z.boolean().default(HF.mentions.enabled),
+      hourCap: z.number().int().min(1).max(HEAT_LIMITS.hourCapMax).default(HF.mentions.hourCap),
+      user: kindSchema(HF.mentions.user.heat),
+      role: kindSchema(HF.mentions.role.heat),
+      everyone: kindSchema(HF.mentions.everyone.heat),
+      ...punishmentFields,
+    })
+    .default({}),
+  attachments: z
+    .object({
+      enabled: z.boolean().default(HF.attachments.enabled),
+      embeds: kindSchema(HF.attachments.embeds.heat),
+      images: kindSchema(HF.attachments.images.heat),
+      files: kindSchema(HF.attachments.files.heat),
+      links: kindSchema(HF.attachments.links.heat),
+      stickers: kindSchema(HF.attachments.stickers.heat),
+      ...punishmentFields,
+    })
+    .default({}),
+  inviteLinks: heatFilterSchema(HF.inviteLinks.enabled, HF.inviteLinks.heat),
+  maliciousLinks: z
+    .object({ badWebsites: z.boolean().default(HF.maliciousLinks.badWebsites), scamLinks: z.boolean().default(HF.maliciousLinks.scamLinks), heat: heatAmount(HF.maliciousLinks.heat), ...punishmentFields })
+    .default({}),
+  nsfwLinks: z
+    .object({ detect: z.boolean().default(HF.nsfwLinks.detect), crawlShorteners: z.boolean().default(HF.nsfwLinks.crawlShorteners), heat: heatAmount(HF.nsfwLinks.heat), ...punishmentFields })
+    .default({}),
+});
+
 const AM = DEFAULT_AUTOMOD_SETTINGS;
 const StoredRuleSchema = z
   .object({
@@ -219,6 +333,12 @@ export const AutoModConfigSchema = z.object({
   dmUser: z.boolean().default(AM.dmUser),
   logChannelId: snowflake.nullable().default(null),
   burstWindowSec: z.number().int().min(0).max(AUTOMOD_LIMITS.burstWindowSecMax).default(AM.burstWindowSec),
+  /** `ladder` (strikes) or `heat` (the Heat System). The heat settings below only apply in heat mode. */
+  mode: z.enum(AUTOMOD_MODES).default('ladder'),
+  heat: HeatSettingsSchema.default({}),
+  autoTimeouts: AutoTimeoutsSchema.default({}),
+  filters: HeatFiltersSchema.default({}),
+  autoLockdown: AutoLockdownSchema.default({}),
   rules: z
     .record(z.string().regex(RULE_ID_PATTERN), StoredRuleSchema)
     .refine((v) => Object.keys(v).length <= AUTOMOD_LIMITS.rulesMax, 'too many rules')
@@ -243,11 +363,13 @@ const LogRouteSchema = z.object({
 });
 
 /**
- * Event log settings (Phase 5 item 2). Each of the 13 categories can be switched off or sent to its own channel.
- * Saving `categories` replaces the whole map, so writers read it first and send the full map back.
+ * Event log settings. Each category (the 12 groups of events and the 9 log types) can be switched off or sent to its own channel,
+ * and each event can be switched off by itself (`events`; a kind that is missing is on).
+ * Saving `categories` or `events` replaces the whole map, so writers read it first and send the full map back.
  */
 export const LoggingConfigSchema = z.object({
   categories: z.record(z.enum(LOG_CATEGORIES), LogRouteSchema).default({}),
+  events: z.record(z.enum(LOG_EVENT_KINDS), z.boolean()).default({}),
   ignoredChannelIds: z.array(snowflake).max(LOG_LIMITS.ignoredChannelsMax).default([]),
   ignoredRoleIds: z.array(snowflake).max(LOG_LIMITS.ignoredRolesMax).default([]),
   ignoreBots: z.boolean().default(false),

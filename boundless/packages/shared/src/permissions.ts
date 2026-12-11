@@ -19,6 +19,7 @@ export const PERMISSION_BITS = {
   manageChannels: 1n << 4n,
   manageGuild: 1n << 5n,
   manageMessages: 1n << 13n,
+  mentionEveryone: 1n << 17n,
   manageRoles: 1n << 28n,
   manageWebhooks: 1n << 29n,
   moderateMembers: 1n << 40n,

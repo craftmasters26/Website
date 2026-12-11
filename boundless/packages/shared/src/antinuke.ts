@@ -25,6 +25,7 @@ export const AUDIT_LOG_EVENT = {
   ROLE_DELETE: 32,
   WEBHOOK_CREATE: 50,
   WEBHOOK_UPDATE: 51,
+  WEBHOOK_DELETE: 52,
   EMOJI_DELETE: 62,
   STICKER_DELETE: 92,
 } as const;
@@ -42,6 +43,7 @@ export const NUKE_ACTIONS = [
   'memberTimeout',
   'webhookCreate',
   'webhookEdit',
+  'webhookDelete',
   'emojiDelete',
   'stickerDelete',
   'guildSettingsChange',
@@ -84,6 +86,7 @@ export const NUKE_PRESET_THRESHOLDS: Record<NukeAction, Record<NukePreset, Thres
   memberTimeout: t(3, 5, 10, 30),
   webhookCreate: t(2, 3, 6, 30),
   webhookEdit: t(3, 5, 10, 30),
+  webhookDelete: t(3, 5, 10, 30),
   emojiDelete: t(3, 5, 10, 30),
   stickerDelete: t(3, 5, 10, 30),
   guildSettingsChange: t(2, 3, 5, 60),
@@ -156,6 +159,8 @@ export interface AuditEntryLike {
   changes: ReadonlyArray<{ key: string; old?: unknown; new?: unknown }>;
   /** For a prune: how many members were removed. */
   removedCount?: number;
+  /** For a channel permission overwrite: the role or member the overwrite is about. */
+  overwriteTargetId?: string | null;
 }
 
 export interface NukeSignal {
@@ -252,6 +257,9 @@ export function classifyAuditEntry(entry: AuditEntryLike, ctx: ClassifyContext =
     case A.WEBHOOK_UPDATE:
       add('webhookEdit');
       break;
+    case A.WEBHOOK_DELETE:
+      add('webhookDelete');
+      break;
     case A.EMOJI_DELETE:
       add('emojiDelete');
       break;
@@ -282,4 +290,6 @@ export interface Detection {
   count: number;
   threshold: Threshold;
   at: number;
+  /** What noticed it. Missing means the burst thresholds. */
+  via?: 'burst' | 'minute' | 'hour' | 'heat' | 'vanity' | 'quarantine';
 }

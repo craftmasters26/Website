@@ -103,3 +103,9 @@ export function moduleTree(module: string): Node | null {
   if (module !== 'core' && !moduleSchemas.has(module)) return null;
   return toNode(module === 'core' ? CoreConfigSchema : moduleSchemas.get(module), { module, key: '', parent: '' });
 }
+
+/** The same tree with some top-level settings hidden (kept as they are, never shown): a page that draws them itself does not repeat them. */
+export function hideKeys(tree: Node | null, keys: readonly string[]): Node | null {
+  if (!tree || tree.t !== 'object') return tree;
+  return { ...tree, fields: tree.fields.map((f) => (keys.includes(f.key) ? { key: f.key, node: { t: 'auto', auto: 'keep' } as Node } : f)) };
+}

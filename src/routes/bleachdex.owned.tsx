@@ -15,7 +15,6 @@ import { signInWithDiscord } from "@/lib/auth/client";
 import { useOwnedMe, signOutOwned } from "@/lib/owned";
 import { cn } from "@/lib/utils";
 import { discordMark } from "@/assets";
-import { WatchAdCard } from "@/components/watch-ad-card";
 import { OnboardingChecklist } from "@/components/onboarding-checklist";
 import { matchesName } from "@/lib/fuzzy";
 import { ALL_SOULS, WEAPONS } from "@/lib/catalog";
@@ -378,7 +377,6 @@ function OwnedPage() {
 
         {me ? <CollectionProgress owned={entries.length} total={ALL_SOULS.length + WEAPONS.length} /> : null}
 
-        {state.status === "signed-in" || state.status === "no-record" ? <WatchAdCard /> : null}
 
         {state.status === "loading" ? (
           <div role="status" aria-live="polite" aria-busy="true" className="overflow-hidden rounded-md border border-line">
