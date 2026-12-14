@@ -16,7 +16,7 @@ export function signedHeaders(secret: string, method: string, pathAndQuery: stri
 }
 
 export interface ApiResult<T> { ok: true; data: T }
-export interface ApiFailure { ok: false; reason: 'not_configured' | 'unreachable' | 'bad_response' | 'status' }
+export interface ApiFailure { ok: false; reason: 'not_configured' | 'unreachable' | 'bad_response' | 'status'; status?: number }
 
 /** GET a path on the internal API. Never throws: the website must keep working when the API is down. */
 export async function apiGet<T>(pathAndQuery: string, parse: (raw: unknown) => T | null): Promise<ApiResult<T> | ApiFailure> {
@@ -30,7 +30,7 @@ export async function apiGet<T>(pathAndQuery: string, parse: (raw: unknown) => T
       signal: AbortSignal.timeout(4000),
       
     });
-    if (!res.ok) return { ok: false, reason: 'status' };
+    if (!res.ok) return { ok: false, reason: 'status', status: res.status };
     const parsed = parse(await res.json());
     return parsed === null ? { ok: false, reason: 'bad_response' } : { ok: true, data: parsed };
   } catch {

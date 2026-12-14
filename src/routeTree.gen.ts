@@ -38,6 +38,7 @@ import { Route as BoundlessIndexRouteImport } from './routes/boundless.index'
 import { Route as BoundlessAppealRouteImport } from './routes/boundless.appeal'
 import { Route as BoundlessContactRouteImport } from './routes/boundless.contact'
 import { Route as BoundlessCookiesRouteImport } from './routes/boundless.cookies'
+import { Route as BoundlessDashboardRouteImport } from './routes/boundless.dashboard'
 import { Route as BoundlessLegalNoticeRouteImport } from './routes/boundless.legal-notice'
 import { Route as BoundlessPrivacyRouteImport } from './routes/boundless.privacy'
 import { Route as BoundlessReputationRouteImport } from './routes/boundless.reputation'
@@ -193,6 +194,11 @@ const BoundlessCookiesRoute = BoundlessCookiesRouteImport.update({
   path: '/boundless/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BoundlessDashboardRoute = BoundlessDashboardRouteImport.update({
+  id: '/boundless/dashboard',
+  path: '/boundless/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BoundlessLegalNoticeRoute = BoundlessLegalNoticeRouteImport.update({
   id: '/boundless/legal-notice',
   path: '/boundless/legal-notice',
@@ -267,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/boundless/appeal': typeof BoundlessAppealRoute
   '/boundless/contact': typeof BoundlessContactRoute
   '/boundless/cookies': typeof BoundlessCookiesRoute
+  '/boundless/dashboard': typeof BoundlessDashboardRoute
   '/boundless/legal-notice': typeof BoundlessLegalNoticeRoute
   '/boundless/privacy': typeof BoundlessPrivacyRoute
   '/boundless/reputation': typeof BoundlessReputationRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/boundless/appeal': typeof BoundlessAppealRoute
   '/boundless/contact': typeof BoundlessContactRoute
   '/boundless/cookies': typeof BoundlessCookiesRoute
+  '/boundless/dashboard': typeof BoundlessDashboardRoute
   '/boundless/legal-notice': typeof BoundlessLegalNoticeRoute
   '/boundless/privacy': typeof BoundlessPrivacyRoute
   '/boundless/reputation': typeof BoundlessReputationRoute
@@ -346,6 +354,7 @@ export interface FileRoutesById {
   '/boundless/appeal': typeof BoundlessAppealRoute
   '/boundless/contact': typeof BoundlessContactRoute
   '/boundless/cookies': typeof BoundlessCookiesRoute
+  '/boundless/dashboard': typeof BoundlessDashboardRoute
   '/boundless/legal-notice': typeof BoundlessLegalNoticeRoute
   '/boundless/privacy': typeof BoundlessPrivacyRoute
   '/boundless/reputation': typeof BoundlessReputationRoute
@@ -388,6 +397,7 @@ export interface FileRouteTypes {
     | '/boundless/appeal'
     | '/boundless/contact'
     | '/boundless/cookies'
+    | '/boundless/dashboard'
     | '/boundless/legal-notice'
     | '/boundless/privacy'
     | '/boundless/reputation'
@@ -426,6 +436,7 @@ export interface FileRouteTypes {
     | '/boundless/appeal'
     | '/boundless/contact'
     | '/boundless/cookies'
+    | '/boundless/dashboard'
     | '/boundless/legal-notice'
     | '/boundless/privacy'
     | '/boundless/reputation'
@@ -466,6 +477,7 @@ export interface FileRouteTypes {
     | '/boundless/appeal'
     | '/boundless/contact'
     | '/boundless/cookies'
+    | '/boundless/dashboard'
     | '/boundless/legal-notice'
     | '/boundless/privacy'
     | '/boundless/reputation'
@@ -507,6 +519,7 @@ export interface RootRouteChildren {
   BoundlessAppealRoute: typeof BoundlessAppealRoute
   BoundlessContactRoute: typeof BoundlessContactRoute
   BoundlessCookiesRoute: typeof BoundlessCookiesRoute
+  BoundlessDashboardRoute: typeof BoundlessDashboardRoute
   BoundlessLegalNoticeRoute: typeof BoundlessLegalNoticeRoute
   BoundlessPrivacyRoute: typeof BoundlessPrivacyRoute
   BoundlessReputationRoute: typeof BoundlessReputationRoute
@@ -721,6 +734,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoundlessCookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/boundless/dashboard': {
+      id: '/boundless/dashboard'
+      path: '/boundless/dashboard'
+      fullPath: '/boundless/dashboard'
+      preLoaderRoute: typeof BoundlessDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/boundless/legal-notice': {
       id: '/boundless/legal-notice'
       path: '/boundless/legal-notice'
@@ -842,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   BoundlessAppealRoute: BoundlessAppealRoute,
   BoundlessContactRoute: BoundlessContactRoute,
   BoundlessCookiesRoute: BoundlessCookiesRoute,
+  BoundlessDashboardRoute: BoundlessDashboardRoute,
   BoundlessLegalNoticeRoute: BoundlessLegalNoticeRoute,
   BoundlessPrivacyRoute: BoundlessPrivacyRoute,
   BoundlessReputationRoute: BoundlessReputationRoute,

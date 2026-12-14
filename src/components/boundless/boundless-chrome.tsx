@@ -139,6 +139,7 @@ export function BoundlessFooter() {
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-bone-dim">
           <Link to="/boundless/contact" className={link}>Contact</Link>
+          <Link to="/boundless/dashboard" className={link}>Dashboard</Link>
           <Link to="/boundless/appeal" className={link}>Appeal</Link>
           <Link to="/boundless/security" className={link}>{en.nav.security}</Link>
           <Link to="/boundless/reputation" className={link}>{en.footer.reputation}</Link>

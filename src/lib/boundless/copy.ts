@@ -345,3 +345,18 @@ export const en = {
 };
 
 export type Dict = typeof en;
+
+export const dashboardCopy = {
+  title: "Your servers",
+  intro: "Servers where you can manage Boundless.",
+  loading: "Loading your servers…",
+  signIn: "Sign in with Discord",
+  signInText: "Sign in to see the servers you manage.",
+  reauth: "Discord needs your permission to list your servers. Sign in again to grant it.",
+  empty: "No servers found where you have Manage Server or Administrator.",
+  error: "Your servers could not be loaded.",
+  retry: "Try again",
+  open: "Open dashboard",
+  add: "Add Boundless",
+  unknown: "Bot status unavailable",
+};

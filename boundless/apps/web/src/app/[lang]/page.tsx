@@ -1,37 +1,32 @@
-import { DocsSearch } from '@/components/docs/DocsSearch';
-import { PageBody, PageHeader } from '@/components/marketing/Page';
-import { GUIDES } from '@/lib/docs/content';
-import { COMMANDS, buildDocsIndex, docsHref } from '@/lib/docs/model';
-import { PAGES, SECTIONS, pickTitle } from '@/lib/dashboard/registry';
-import { getDict } from '@/lib/i18n';
-import { localeFrom, pageMetadata, type LangParams } from '@/lib/page';
+import { DecideForm } from '@/components/staff/StaffClient';
+import { Badge, EmptyState, ErrorState } from '@/components/ui/primitives';
+import { AppealsPage } from '@/lib/staff/api';
+import { loadStaffPage } from '@/lib/staff/server';
 
-export const generateMetadata = pageMetadata('docs', (t) => ({ title: t.docs.title, description: t.docs.intro }));
+type SP = { searchParams: Promise<{ status?: string; cursor?: string }>; params: Promise<{ lang: string }> };
+const STATUSES = ['PENDING', 'ACCEPTED', 'DENIED', 'ALL'];
 
-export default async function Docs({ params }: LangParams) {
-  const locale = await localeFrom(params);
-  const t = getDict(locale);
-  const d = t.docs;
-  const link = 'underline-offset-4 hover:underline';
-  // List links get padding so each touch target is at least 24px tall (Lighthouse target-size).
-  const tap = 'inline-block px-1 py-2 underline-offset-4 hover:underline';
+export default async function Appeals({ params, searchParams }: SP) {
+  const s = await loadStaffPage((await params).lang);
+  const sp = await searchParams;
+  const status = STATUSES.includes(sp.status ?? '') ? (sp.status as string) : 'PENDING';
+  const cursor = /^\d{1,18}$/.test(sp.cursor ?? '') ? (sp.cursor as string) : null;
+  const r = await s.api.get('/v1/staff/appeals', { actor: s.actor, status, limit: '25', ...(cursor ? { cursor } : {}) }, AppealsPage);
+  const dt = (v: string | null) => (v ? v.replace('T', ' ').slice(0, 16) + ' UTC' : '');
   return (
-    <>
-      <PageHeader title={d.title} intro={d.intro} />
-      <PageBody>
-        <p className="mb-8 text-step--1 text-muted">{d.languageNote}</p>
-        <DocsSearch entries={buildDocsIndex(locale, t)} labels={{ label: d.searchLabel, placeholder: d.searchPlaceholder, results: d.results, none: d.none, sections: d.sections }} />
-        <section className="mt-12 border-t border-line pt-6"><h2 className="text-step-2">{d.sections.guides}</h2><p className="mt-1 text-muted">{d.sectionIntro.guides}</p>
-          <ul className="mt-4 grid gap-2 md:grid-cols-2">{GUIDES.map((g) => (<li key={g.slug}><a className={`font-semibold ${link}`} href={docsHref(locale, `guides/${g.slug}`)}>{g.title}</a><p className="text-muted">{g.summary}</p></li>))}</ul></section>
-        <section className="mt-10 border-t border-line pt-6"><h2 className="text-step-2">{d.sections.modules}</h2><p className="mt-1 text-muted">{d.sectionIntro.modules}</p>
-          {SECTIONS.map((s) => (<div key={s.id} className="mt-5"><h3 className="text-step-1">{pickTitle(s.title, locale)}</h3><ul className="mt-2 flex flex-wrap gap-x-4">{PAGES.filter((p) => p.section === s.id).map((p) => (<li key={p.id}><a className={tap} href={docsHref(locale, `modules/${p.id}`)}>{pickTitle(p.title, locale)}</a></li>))}</ul></div>))}</section>
-        <section className="mt-10 border-t border-line pt-6"><h2 className="text-step-2">{d.sections.commands}</h2><p className="mt-1 text-muted">{d.sectionIntro.commands}</p>
-          <ul className="mt-4 flex flex-wrap gap-x-3 font-mono text-step--1">{COMMANDS.map((c) => (<li key={c.name}><a className={tap} href={docsHref(locale, `commands/${c.name}`)}>/{c.name}</a></li>))}</ul></section>
-        <section className="mt-10 grid gap-6 border-t border-line pt-6 md:grid-cols-2">
-          <div><h2 className="text-step-2"><a className={link} href={docsHref(locale, 'faq')}>{d.sections.faq}</a></h2><p className="mt-1 text-muted">{d.sectionIntro.faq}</p></div>
-          <div><h2 className="text-step-2"><a className={link} href={docsHref(locale, 'troubleshooting')}>{d.sections.troubleshooting}</a></h2><p className="mt-1 text-muted">{d.sectionIntro.troubleshooting}</p></div>
-        </section>
-      </PageBody>
-    </>
+    <section aria-labelledby="h">
+      <h2 id="h" className="text-step-2">Blacklist appeals</h2>
+      <p className="mt-3 flex flex-wrap gap-2">{STATUSES.map((x) => (<a key={x} href={`${s.base}?status=${x}`} aria-current={x === status ? 'page' : undefined} className={`rounded-control border px-3 py-1 text-step--1 ${x === status ? 'border-accent' : 'border-line'}`}>{x.toLowerCase()}</a>))}</p>
+      {!r.ok ? <div className="mt-6"><ErrorState title="Could not load appeals" body={r.status === 503 ? 'The bot API did not answer.' : 'The bot API refused or sent something unexpected.'} /></div>
+        : r.data.items.length === 0 ? <div className="mt-6"><EmptyState title="No appeals here" body="Nothing matches this filter." /></div>
+        : r.data.items.map((a) => (
+          <article key={a.id} className="mt-6 rounded-panel border border-line p-5">
+            <p className="flex flex-wrap items-center gap-3"><Badge tone={a.status === 'PENDING' ? 'warn' : a.status === 'ACCEPTED' ? 'ok' : 'neutral'}>{a.status.toLowerCase()}</Badge><span className="font-mono text-step--1">#{a.id} · user {a.userId}{a.serverId ? ` · server ${a.serverId}` : ''}</span><span className="text-step--1 text-muted">{dt(a.createdAt)}</span></p>
+            <p className="mt-3 whitespace-pre-wrap">{a.reason}</p>
+            {a.status === 'PENDING' ? <DecideForm id={a.id} csrf={s.csrf} /> : <p className="mt-3 text-step--1 text-muted">Decided by {a.decidedBy ?? 'unknown'} on {dt(a.decidedAt)}{a.note ? `: ${a.note}` : ''}</p>}
+          </article>
+        ))}
+      {r.ok && r.data.nextCursor ? <p className="mt-6"><a className="underline underline-offset-4" href={`${s.base}?status=${status}&cursor=${r.data.nextCursor}`}>Older appeals</a></p> : null}
+    </section>
   );
 }

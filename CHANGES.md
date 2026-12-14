@@ -327,3 +327,8 @@ optimizer; `sudo nginx -t && sudo systemctl reload nginx`); restart the bot to e
 - `src/routes/boundless.*.tsx` (13 pages), `src/components/boundless/`, `src/lib/boundless/`, `server/routes/api/boundless/{stats,status}.get.ts`.
 - Root layout shows the Boundless header/footer on /boundless/*, no ads there. See BOUNDLESS_PORT_PLAN.md.
 - nginx: only the unported parts of Boundless go to the Next container (3200).
+
+## 2026-12-14: Boundless Stage 2, server list
+- Discord login now requests the `guilds` scope (affects BleachDex logins too).
+- New `GET /api/boundless/guilds` and page `/boundless/dashboard`; "Open dashboard" still goes to the old Next.js app.
+- Remaining: change-request routes, port of dashboard pages, other-language strings, listing servers for security-role members without Manage Server.

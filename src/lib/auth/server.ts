@@ -271,7 +271,7 @@ export const auth = betterAuth({
         discord: {
           clientId: discordClientId as string,
           clientSecret: discordClientSecret as string,
-          scope: ["identify", "email"],
+          scope: ["identify", "email", "guilds"],
           // Discord accounts made with a phone number (or with an unverified e-mail) come back
           // with no usable e-mail, and Better Auth then aborts the login with
           // `email_not_found` / `account_not_linked` and bounces the visitor back signed out.
