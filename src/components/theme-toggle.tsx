@@ -8,7 +8,10 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    const sync = () => setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    sync();
+    window.addEventListener("bp-theme", sync);
+    return () => window.removeEventListener("bp-theme", sync);
   }, []);
 
   function toggle() {

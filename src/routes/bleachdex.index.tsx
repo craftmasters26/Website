@@ -224,7 +224,7 @@ function Home() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/bleachdex/list" className="btn btn-azure">
+            <Link to="/bleachdex/list" className="btn btn-fill">
               Open the list
             </Link>
             <a href={DISCORD_INVITE} className="btn btn-outline">

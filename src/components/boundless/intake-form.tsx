@@ -38,7 +38,7 @@ export function Field({ label, hint, bad, children }: { label: string; hint?: st
     <label className="grid gap-1.5 text-sm font-semibold text-bone">
       {label}
       {children}
-      {hint ? <span className={`text-[12.5px] font-normal ${bad ? "text-[#b42318]" : "text-bone-faint"}`}>{hint}</span> : null}
+      {hint ? <span className={`text-[12.5px] font-normal ${bad ? "text-danger" : "text-bone-faint"}`}>{hint}</span> : null}
     </label>
   );
 }

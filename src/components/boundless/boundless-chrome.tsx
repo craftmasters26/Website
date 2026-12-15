@@ -6,10 +6,10 @@ import { BotMark } from "@/components/boundless/bot-mark";
 import { SITE_URL, boundlessInviteUrl } from "@/lib/site";
 import { en } from "@/lib/boundless/copy";
 
-const LINKS = [{ to: "/boundless", label: "Home" }] as const;
+const LINKS = [{ to: "/boundless", label: "Home" }, { to: "/boundless/commands", label: en.nav.commands }] as const;
 
 /** The dashboard is the separate Next.js app (boundless/ folder): a plain link, not a router Link. */
-const DASHBOARD = "/boundless/en/dashboard";
+const DASHBOARD = "/boundless/dashboard";
 
 /** The Boundless Bot logo: sun-on-horizon mark plus the name. Never the company atom, never just "Boundless". */
 function BotBrand() {

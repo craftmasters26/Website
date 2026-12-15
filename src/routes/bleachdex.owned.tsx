@@ -152,7 +152,7 @@ function SignedOutView() {
       </p>
       <button
         type="button"
-        className="btn btn-azure px-6 py-3 text-sm"
+        className="btn btn-fill px-6 py-3 text-sm"
         disabled={pending}
         onClick={async () => {
           setPending(true);

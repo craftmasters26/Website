@@ -80,7 +80,7 @@ function ContactForm() {
         <p role="alert" className="text-sm font-semibold text-[#b42318]">{error}</p>
       ) : null}
       <div>
-        <button type="submit" className="btn btn-fill" disabled={state === "sending"}>
+        <button type="submit" className="btn btn-fill" disabled={state === "sending"} aria-busy={state === "sending"}>
           {state === "sending" ? "Sending…" : "Send message"}
         </button>
       </div>

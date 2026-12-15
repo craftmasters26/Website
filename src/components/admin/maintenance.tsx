@@ -150,7 +150,7 @@ function ReversePanel() {
       blurb="Takes every crafted character back and gives players what it was made of - all the way down (a crafted ingredient is itself taken apart). Only weapons that can ONLY come from /forge (the True weapons) are reversed; the bot never recorded who forged ordinary weapons."
     >
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" className="btn btn-azure px-5 py-2.5 text-[13px]" disabled={busy} onClick={preview}>
+        <button type="button" className="btn btn-fill px-5 py-2.5 text-[13px]" disabled={busy} onClick={preview}>
           {busy ? "Working…" : "1. Preview"}
         </button>
         <button
@@ -250,7 +250,7 @@ function RosterPanel() {
           <label className="flex items-center gap-2">
             <input type="radio" checked={mode === "delete"} onChange={() => setMode("delete")} /> Remove these
           </label>
-          <button type="button" className="btn btn-azure px-5 py-2.5 text-[13px]" disabled={busy} onClick={doPreview}>
+          <button type="button" className="btn btn-fill px-5 py-2.5 text-[13px]" disabled={busy} onClick={doPreview}>
             {busy ? "Working…" : "1. Preview"}
           </button>
           <Status msg={msg} />

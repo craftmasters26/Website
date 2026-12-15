@@ -162,7 +162,7 @@ export function SpawnForm({ target, guilds }: { target: SpawnTarget; guilds: Adm
       <div className="flex flex-wrap items-center gap-4 md:col-span-3">
         <button
           type="button"
-          className="btn btn-azure inline-flex items-center gap-1.5 px-6 py-2.5 text-sm"
+          className="btn btn-fill inline-flex items-center gap-1.5 px-6 py-2.5 text-sm"
           disabled={busy || !picker.guildId || !picker.channelId}
           onClick={submit}
         >

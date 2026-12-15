@@ -35,7 +35,7 @@ function AppealForm() {
         </p>
       ) : null}
       <div>
-        <button type="submit" className="btn btn-fill w-full sm:w-auto" disabled={state === "sending"}>
+        <button type="submit" className="btn btn-fill w-full sm:w-auto" disabled={state === "sending"} aria-busy={state === "sending"}>
           {state === "sending" ? `${A.fields.sending}…` : A.fields.submit}
         </button>
       </div>

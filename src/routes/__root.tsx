@@ -20,7 +20,7 @@ const OG_DESCRIPTION =
   "Boundless Productions is an independent studio making games and Discord bots. Home of BleachDex and Boundless Bot, with Scattered Stars in development.";
 
 // Runs before first paint so there is no flash of the wrong theme.
-const THEME_INIT = `try{var t=localStorage.getItem("bp-theme");if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_INIT = `try{var t=localStorage.getItem("bp-theme");if(t!=="light"&&t!=="dark"){t=/^\\/boundless(\\/|$)/.test(location.pathname)?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 // Optional privacy-friendly analytics (Umami). Nothing loads unless both build-time vars are set.
 const UMAMI_SRC = (import.meta.env.VITE_UMAMI_SRC as string | undefined)?.trim();
@@ -90,6 +90,14 @@ function RootDocument() {
   });
   // /boundless/* is the Boundless bot's section: its own header and footer, never the BleachDex ones.
   const isBoundless = useRouterState({ select: (s) => /^\/boundless(\/|$)/.test(s.location.pathname) });
+  // Client-side navigation: Boundless is dark unless the visitor has chosen a theme.
+  useEffect(() => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("bp-theme"); } catch { /* private mode */ }
+    if (saved === "light" || saved === "dark") return;
+    document.documentElement.dataset.theme = isBoundless ? "dark" : "light";
+    window.dispatchEvent(new Event("bp-theme"));
+  }, [isBoundless]);
   const showAd = useRouterState({ select: (s) => !NO_AD.test(s.location.pathname) });
   return (
     <html lang="en" data-theme="light" className="antialiased" suppressHydrationWarning>

@@ -141,7 +141,7 @@ function HeaderAuth() {
   return (
     <>
       <div className="hidden sm:block">
-        <AuthArea className="btn btn-azure !gap-1.5 !px-3.5 !py-2 !text-[13px]" />
+        <AuthArea className="btn btn-fill !gap-1.5 !px-3.5 !py-2 !text-[13px]" />
       </div>
       <div className="sm:hidden">
         {signedIn ? (
@@ -162,7 +162,7 @@ function HeaderAuth() {
             aria-label="Log in with Discord"
             disabled={pending}
             onClick={() => void login()}
-            className="btn btn-azure !size-9 !justify-center !p-0"
+            className="btn btn-fill !size-9 !justify-center !p-0"
           >
             <img src={discordMark} alt="" className="size-4" />
           </button>
@@ -252,7 +252,7 @@ export function SiteHeader() {
             ))}
             <AuthArea
               className="mt-2 justify-between rounded-[var(--radius-blade)] border border-line px-3 py-3 [&_button]:text-[12px] [&_span]:max-w-none [&_span]:flex-1 [&_span]:text-[13.5px]"
-              loginClassName="btn btn-azure mt-2 justify-center !gap-1.5 !px-3.5 !py-2 !text-[13px]"
+              loginClassName="btn btn-fill mt-2 justify-center !gap-1.5 !px-3.5 !py-2 !text-[13px]"
             />
           </div>
         </nav>

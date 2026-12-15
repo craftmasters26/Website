@@ -182,7 +182,7 @@ export function CatalogTab({
                   ) : null}
                   <button
                     type="button"
-                    className="btn btn-azure inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px]"
+                    className="btn btn-fill inline-flex items-center gap-1.5 px-3.5 py-2 text-[12.5px]"
                     onClick={() => setOpen(isOpen && open?.mode === "spawn" ? null : { id: c.id, mode: "spawn" })}
                   >
                     <Rocket className="size-3.5" aria-hidden="true" /> Spawn

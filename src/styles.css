@@ -222,15 +222,7 @@
   box-shadow: 0 10px 28px -16px rgba(10, 108, 240, 0.5);
 }
 
-.btn-azure {
-  background: linear-gradient(135deg, #1a6fe0, #0a58d0); /* white text needs >= 4.5:1 */
-  color: #fff;
-}
 
-.btn-azure:hover {
-  filter: brightness(1.07);
-  box-shadow: 0 12px 30px -10px rgba(10, 108, 240, 0.6);
-}
 
 .site-header {
   position: sticky;
@@ -1127,3 +1119,36 @@
   border-color: color-mix(in srgb, var(--tier, var(--color-line-bright)) 70%, var(--color-line));
   box-shadow: 0 22px 48px -22px rgba(var(--tier-glow, 10, 108, 240), 0.8);
 }
+
+/* Button states: 44px touch target, visible focus, disabled and busy. */
+.btn { min-height: 44px; justify-content: center; }
+.btn:focus-visible { outline: 2px solid var(--color-azure-bright); outline-offset: 3px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[aria-busy="true"] { cursor: progress; opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:hover, .btn:active { transition: none; transform: none; } }
+
+/* Semantic tokens (see UI_NOTES.md). Aliases follow the active theme. */
+@theme static {
+  --color-surface: var(--color-void);
+  --color-surface-raised: var(--color-void-raised);
+  --color-ink: var(--color-bone);
+  --color-ink-muted: var(--color-bone-dim);
+  --color-ink-faint: var(--color-bone-faint);
+  --color-accent: var(--color-azure-bright);
+  --color-success: #15803d;
+  --color-warning: #8a5300;
+  --color-danger: #b91c1c;
+}
+:root[data-theme="dark"] { --color-success: #4ade80; --color-warning: #fbbf24; --color-danger: #f87171; }
+
+/* Extra button variants and sizes. */
+.btn-ghost { background: transparent; color: var(--color-ink-muted); }
+.btn-ghost:hover { color: var(--color-ink); background: var(--color-surface-raised); }
+.btn-danger { border: 1px solid var(--color-danger); color: var(--color-danger); background: transparent; }
+.btn-danger:hover { background: color-mix(in srgb, var(--color-danger) 14%, transparent); }
+.btn-link { padding-inline: 0; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.btn-sm { padding: 0.5rem 0.875rem; font-size: 0.875rem; }
+.btn-lg { min-height: 52px; padding: 0.875rem 1.5rem; font-size: 1.0625rem; }
+.btn[aria-busy="true"]::after { content: ""; width: 1em; height: 1em; margin-left: 0.5rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin 0.7s linear infinite; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation: none; } }
