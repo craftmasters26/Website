@@ -8,8 +8,5 @@ Dashboard pattern: skeleton matching the layout, error with retry, helpful empty
 At 360, 768 and 1280px: /boundless, /boundless/commands, /boundless/dashboard, /boundless/appeal, /boundless/contact.
 No sideways scroll, controls easy to tap, focus ring visible when tabbing, both themes readable.
 
-## Dashboard layout
-`boundless.dashboard.tsx` wraps child routes in `BoundlessDashboardLayout` (sidebar from 1024px, menu button below). Use `PageHeader`, and `CardSkeletons` / `Notice` from `states.tsx`.
-Server sections open the existing dashboard at `/boundless/en/dashboard/<id>`; swap each for a route as it is ported.
-`btn-azure` is gone (use `btn-fill`). `btn-sun` and `btn-ghost-night` remain for BleachDex, studio and admin pages only.
-Also check /boundless/dashboard/support and one server page at 360, 768 and 1280px.
+## Dashboard
+There is one dashboard: `/boundless/en/dashboard` (Next.js app). `/boundless/dashboard` and anything under it redirect there.

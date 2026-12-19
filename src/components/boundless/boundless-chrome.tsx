@@ -9,7 +9,7 @@ import { en } from "@/lib/boundless/copy";
 const LINKS = [{ to: "/boundless", label: "Home" }, { to: "/boundless/commands", label: en.nav.commands }] as const;
 
 /** The dashboard is the separate Next.js app (boundless/ folder): a plain link, not a router Link. */
-const DASHBOARD = "/boundless/dashboard";
+const DASHBOARD = "/boundless/en/dashboard";
 
 /** The Boundless Bot logo: sun-on-horizon mark plus the name. Never the company atom, never just "Boundless". */
 function BotBrand() {
@@ -139,7 +139,7 @@ export function BoundlessFooter() {
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-bone-dim">
           <Link to="/boundless/contact" className={link}>Contact</Link>
-          <Link to="/boundless/dashboard" className={link}>Dashboard</Link>
+          <a href={DASHBOARD} className={link}>Dashboard</a>
           <Link to="/boundless/appeal" className={link}>Appeal</Link>
           <Link to="/boundless/security" className={link}>{en.nav.security}</Link>
           <Link to="/boundless/reputation" className={link}>{en.footer.reputation}</Link>

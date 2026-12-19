@@ -39,7 +39,6 @@ import { Route as BoundlessAppealRouteImport } from './routes/boundless.appeal'
 import { Route as BoundlessCommandsRouteImport } from './routes/boundless.commands'
 import { Route as BoundlessContactRouteImport } from './routes/boundless.contact'
 import { Route as BoundlessCookiesRouteImport } from './routes/boundless.cookies'
-import { Route as BoundlessDashboardRouteImport } from './routes/boundless.dashboard'
 import { Route as BoundlessLegalNoticeRouteImport } from './routes/boundless.legal-notice'
 import { Route as BoundlessPrivacyRouteImport } from './routes/boundless.privacy'
 import { Route as BoundlessReputationRouteImport } from './routes/boundless.reputation'
@@ -50,8 +49,7 @@ import { Route as BleachdexRosterIdRouteImport } from './routes/bleachdex.roster
 import { Route as BleachdexWeaponsIndexRouteImport } from './routes/bleachdex.weapons.index'
 import { Route as BleachdexWeaponsIdRouteImport } from './routes/bleachdex.weapons.$id'
 import { Route as BoundlessDashboardIndexRouteImport } from './routes/boundless.dashboard.index'
-import { Route as BoundlessDashboardGuildIdRouteImport } from './routes/boundless.dashboard.$guildId'
-import { Route as BoundlessDashboardSupportRouteImport } from './routes/boundless.dashboard.support'
+import { Route as BoundlessDashboardSplatRouteImport } from './routes/boundless.dashboard.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -203,11 +201,6 @@ const BoundlessCookiesRoute = BoundlessCookiesRouteImport.update({
   path: '/boundless/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BoundlessDashboardRoute = BoundlessDashboardRouteImport.update({
-  id: '/boundless/dashboard',
-  path: '/boundless/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BoundlessLegalNoticeRoute = BoundlessLegalNoticeRouteImport.update({
   id: '/boundless/legal-notice',
   path: '/boundless/legal-notice',
@@ -254,22 +247,15 @@ const BleachdexWeaponsIdRoute = BleachdexWeaponsIdRouteImport.update({
   getParentRoute: () => BleachdexWeaponsRoute,
 } as any)
 const BoundlessDashboardIndexRoute = BoundlessDashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => BoundlessDashboardRoute,
+  id: '/boundless/dashboard/',
+  path: '/boundless/dashboard/',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const BoundlessDashboardGuildIdRoute =
-  BoundlessDashboardGuildIdRouteImport.update({
-    id: '/$guildId',
-    path: '/$guildId',
-    getParentRoute: () => BoundlessDashboardRoute,
-  } as any)
-const BoundlessDashboardSupportRoute =
-  BoundlessDashboardSupportRouteImport.update({
-    id: '/support',
-    path: '/support',
-    getParentRoute: () => BoundlessDashboardRoute,
-  } as any)
+const BoundlessDashboardSplatRoute = BoundlessDashboardSplatRouteImport.update({
+  id: '/boundless/dashboard/$',
+  path: '/boundless/dashboard/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -300,7 +286,6 @@ export interface FileRoutesByFullPath {
   '/boundless/commands': typeof BoundlessCommandsRoute
   '/boundless/contact': typeof BoundlessContactRoute
   '/boundless/cookies': typeof BoundlessCookiesRoute
-  '/boundless/dashboard': typeof BoundlessDashboardRouteWithChildren
   '/boundless/legal-notice': typeof BoundlessLegalNoticeRoute
   '/boundless/privacy': typeof BoundlessPrivacyRoute
   '/boundless/reputation': typeof BoundlessReputationRoute
@@ -310,8 +295,7 @@ export interface FileRoutesByFullPath {
   '/boundless/': typeof BoundlessIndexRoute
   '/bleachdex/roster/$id': typeof BleachdexRosterIdRoute
   '/bleachdex/weapons/$id': typeof BleachdexWeaponsIdRoute
-  '/boundless/dashboard/$guildId': typeof BoundlessDashboardGuildIdRoute
-  '/boundless/dashboard/support': typeof BoundlessDashboardSupportRoute
+  '/boundless/dashboard/$': typeof BoundlessDashboardSplatRoute
   '/bleachdex/roster/': typeof BleachdexRosterIndexRoute
   '/bleachdex/weapons/': typeof BleachdexWeaponsIndexRoute
   '/boundless/dashboard/': typeof BoundlessDashboardIndexRoute
@@ -352,8 +336,7 @@ export interface FileRoutesByTo {
   '/boundless': typeof BoundlessIndexRoute
   '/bleachdex/roster/$id': typeof BleachdexRosterIdRoute
   '/bleachdex/weapons/$id': typeof BleachdexWeaponsIdRoute
-  '/boundless/dashboard/$guildId': typeof BoundlessDashboardGuildIdRoute
-  '/boundless/dashboard/support': typeof BoundlessDashboardSupportRoute
+  '/boundless/dashboard/$': typeof BoundlessDashboardSplatRoute
   '/bleachdex/roster': typeof BleachdexRosterIndexRoute
   '/bleachdex/weapons': typeof BleachdexWeaponsIndexRoute
   '/boundless/dashboard': typeof BoundlessDashboardIndexRoute
@@ -388,7 +371,6 @@ export interface FileRoutesById {
   '/boundless/commands': typeof BoundlessCommandsRoute
   '/boundless/contact': typeof BoundlessContactRoute
   '/boundless/cookies': typeof BoundlessCookiesRoute
-  '/boundless/dashboard': typeof BoundlessDashboardRouteWithChildren
   '/boundless/legal-notice': typeof BoundlessLegalNoticeRoute
   '/boundless/privacy': typeof BoundlessPrivacyRoute
   '/boundless/reputation': typeof BoundlessReputationRoute
@@ -398,8 +380,7 @@ export interface FileRoutesById {
   '/boundless/': typeof BoundlessIndexRoute
   '/bleachdex/roster/$id': typeof BleachdexRosterIdRoute
   '/bleachdex/weapons/$id': typeof BleachdexWeaponsIdRoute
-  '/boundless/dashboard/$guildId': typeof BoundlessDashboardGuildIdRoute
-  '/boundless/dashboard/support': typeof BoundlessDashboardSupportRoute
+  '/boundless/dashboard/$': typeof BoundlessDashboardSplatRoute
   '/bleachdex/roster/': typeof BleachdexRosterIndexRoute
   '/bleachdex/weapons/': typeof BleachdexWeaponsIndexRoute
   '/boundless/dashboard/': typeof BoundlessDashboardIndexRoute
@@ -435,7 +416,6 @@ export interface FileRouteTypes {
     | '/boundless/commands'
     | '/boundless/contact'
     | '/boundless/cookies'
-    | '/boundless/dashboard'
     | '/boundless/legal-notice'
     | '/boundless/privacy'
     | '/boundless/reputation'
@@ -445,8 +425,7 @@ export interface FileRouteTypes {
     | '/boundless/'
     | '/bleachdex/roster/$id'
     | '/bleachdex/weapons/$id'
-    | '/boundless/dashboard/$guildId'
-    | '/boundless/dashboard/support'
+    | '/boundless/dashboard/$'
     | '/bleachdex/roster/'
     | '/bleachdex/weapons/'
     | '/boundless/dashboard/'
@@ -487,8 +466,7 @@ export interface FileRouteTypes {
     | '/boundless'
     | '/bleachdex/roster/$id'
     | '/bleachdex/weapons/$id'
-    | '/boundless/dashboard/$guildId'
-    | '/boundless/dashboard/support'
+    | '/boundless/dashboard/$'
     | '/bleachdex/roster'
     | '/bleachdex/weapons'
     | '/boundless/dashboard'
@@ -522,7 +500,6 @@ export interface FileRouteTypes {
     | '/boundless/commands'
     | '/boundless/contact'
     | '/boundless/cookies'
-    | '/boundless/dashboard'
     | '/boundless/legal-notice'
     | '/boundless/privacy'
     | '/boundless/reputation'
@@ -532,8 +509,7 @@ export interface FileRouteTypes {
     | '/boundless/'
     | '/bleachdex/roster/$id'
     | '/bleachdex/weapons/$id'
-    | '/boundless/dashboard/$guildId'
-    | '/boundless/dashboard/support'
+    | '/boundless/dashboard/$'
     | '/bleachdex/roster/'
     | '/bleachdex/weapons/'
     | '/boundless/dashboard/'
@@ -568,7 +544,6 @@ export interface RootRouteChildren {
   BoundlessCommandsRoute: typeof BoundlessCommandsRoute
   BoundlessContactRoute: typeof BoundlessContactRoute
   BoundlessCookiesRoute: typeof BoundlessCookiesRoute
-  BoundlessDashboardRoute: typeof BoundlessDashboardRouteWithChildren
   BoundlessLegalNoticeRoute: typeof BoundlessLegalNoticeRoute
   BoundlessPrivacyRoute: typeof BoundlessPrivacyRoute
   BoundlessReputationRoute: typeof BoundlessReputationRoute
@@ -576,6 +551,8 @@ export interface RootRouteChildren {
   BoundlessTermsRoute: typeof BoundlessTermsRoute
   BleachdexIndexRoute: typeof BleachdexIndexRoute
   BoundlessIndexRoute: typeof BoundlessIndexRoute
+  BoundlessDashboardSplatRoute: typeof BoundlessDashboardSplatRoute
+  BoundlessDashboardIndexRoute: typeof BoundlessDashboardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -790,13 +767,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoundlessCookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/boundless/dashboard': {
-      id: '/boundless/dashboard'
-      path: '/boundless/dashboard'
-      fullPath: '/boundless/dashboard'
-      preLoaderRoute: typeof BoundlessDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/boundless/legal-notice': {
       id: '/boundless/legal-notice'
       path: '/boundless/legal-notice'
@@ -862,24 +832,17 @@ declare module '@tanstack/react-router' {
     }
     '/boundless/dashboard/': {
       id: '/boundless/dashboard/'
-      path: '/'
+      path: '/boundless/dashboard'
       fullPath: '/boundless/dashboard/'
       preLoaderRoute: typeof BoundlessDashboardIndexRouteImport
-      parentRoute: typeof BoundlessDashboardRoute
+      parentRoute: typeof rootRouteImport
     }
-    '/boundless/dashboard/$guildId': {
-      id: '/boundless/dashboard/$guildId'
-      path: '/$guildId'
-      fullPath: '/boundless/dashboard/$guildId'
-      preLoaderRoute: typeof BoundlessDashboardGuildIdRouteImport
-      parentRoute: typeof BoundlessDashboardRoute
-    }
-    '/boundless/dashboard/support': {
-      id: '/boundless/dashboard/support'
-      path: '/support'
-      fullPath: '/boundless/dashboard/support'
-      preLoaderRoute: typeof BoundlessDashboardSupportRouteImport
-      parentRoute: typeof BoundlessDashboardRoute
+    '/boundless/dashboard/$': {
+      id: '/boundless/dashboard/$'
+      path: '/boundless/dashboard/$'
+      fullPath: '/boundless/dashboard/$'
+      preLoaderRoute: typeof BoundlessDashboardSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -911,21 +874,6 @@ const BleachdexWeaponsRouteChildren: BleachdexWeaponsRouteChildren = {
 const BleachdexWeaponsRouteWithChildren =
   BleachdexWeaponsRoute._addFileChildren(BleachdexWeaponsRouteChildren)
 
-interface BoundlessDashboardRouteChildren {
-  BoundlessDashboardGuildIdRoute: typeof BoundlessDashboardGuildIdRoute
-  BoundlessDashboardSupportRoute: typeof BoundlessDashboardSupportRoute
-  BoundlessDashboardIndexRoute: typeof BoundlessDashboardIndexRoute
-}
-
-const BoundlessDashboardRouteChildren: BoundlessDashboardRouteChildren = {
-  BoundlessDashboardGuildIdRoute: BoundlessDashboardGuildIdRoute,
-  BoundlessDashboardSupportRoute: BoundlessDashboardSupportRoute,
-  BoundlessDashboardIndexRoute: BoundlessDashboardIndexRoute,
-}
-
-const BoundlessDashboardRouteWithChildren =
-  BoundlessDashboardRoute._addFileChildren(BoundlessDashboardRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -955,7 +903,6 @@ const rootRouteChildren: RootRouteChildren = {
   BoundlessCommandsRoute: BoundlessCommandsRoute,
   BoundlessContactRoute: BoundlessContactRoute,
   BoundlessCookiesRoute: BoundlessCookiesRoute,
-  BoundlessDashboardRoute: BoundlessDashboardRouteWithChildren,
   BoundlessLegalNoticeRoute: BoundlessLegalNoticeRoute,
   BoundlessPrivacyRoute: BoundlessPrivacyRoute,
   BoundlessReputationRoute: BoundlessReputationRoute,
@@ -963,6 +910,8 @@ const rootRouteChildren: RootRouteChildren = {
   BoundlessTermsRoute: BoundlessTermsRoute,
   BleachdexIndexRoute: BleachdexIndexRoute,
   BoundlessIndexRoute: BoundlessIndexRoute,
+  BoundlessDashboardSplatRoute: BoundlessDashboardSplatRoute,
+  BoundlessDashboardIndexRoute: BoundlessDashboardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
