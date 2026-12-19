@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   if (hit && Date.now() - hit.at < 60_000) return hit.body;
 
   const accounts = await auth.api.listUserAccounts({ headers }).catch(() => []);
-  const account = accounts.find((a) => a.providerId === "discord");
+  const account = accounts.find((a) => a.providerId === "boundless-discord") ?? accounts.find((a) => a.providerId === "discord");
   const token = account ? await auth.api.getAccessToken({ body: { accountId: account.id }, headers }).catch(() => null) : null;
   const discord = (path: string) =>
     fetch(`https://discord.com/api/v10${path}`, {

@@ -11,7 +11,7 @@
  * then sends the visitor on to `next`.
  */
 import { defineEventHandler, getQuery } from "h3";
-import { auth, discordConfigured } from "@/lib/auth/server";
+import { auth, BOUNDLESS_PROVIDER_ID, boundlessDiscordConfigured, discordConfigured } from "@/lib/auth/server";
 
 const DEFAULT_NEXT = "/bleachdex/owned";
 
@@ -60,7 +60,8 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  if (!discordConfigured) {
+  const boundless = boundlessDiscordConfigured && /^\/boundless(\/|$)/.test(next);
+  if (!discordConfigured && !boundless) {
     return page(
       500,
       "Discord login isn't configured",
@@ -69,8 +70,9 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
+    // Generic OAuth providers are registered as social providers in this Better Auth version.
     const res = await auth.api.signInSocial({
-      body: { provider: "discord", callbackURL: next, errorCallbackURL: next },
+      body: { provider: boundless ? BOUNDLESS_PROVIDER_ID : "discord", callbackURL: next, errorCallbackURL: next },
       headers: event.req.headers,
       asResponse: true,
     });

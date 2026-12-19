@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
-import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { SiteHeader, SiteFooter } from "@/components/site-header";
 import { BoundlessHeader, BoundlessFooter } from "@/components/boundless/boundless-chrome";
 import { DocumentTitle } from "@/components/document-title";
@@ -106,7 +105,6 @@ function RootDocument() {
       </head>
       <body>
         <SkipLink />
-        <PreviewHostBridge />
         <AuthProvider>
           <DocumentTitle />
           {isCompanyHome ? (
