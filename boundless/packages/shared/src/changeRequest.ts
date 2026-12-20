@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CORE_MODULE } from './config';
+import { GiveawayCreateSchema } from './giveaways';
 
 /** Website -> bot requests (Section 3 rule 4). Shared by the API, the processor and the dashboard so all three agree on the shape. */
 
@@ -43,6 +44,10 @@ export const ChangePayloadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('securityRole.remove'), roleId: Snowflake }).strict(),
   z.object({ kind: z.literal('trusted.add'), userId: Snowflake }).strict(),
   z.object({ kind: z.literal('trusted.remove'), userId: Snowflake }).strict(),
+  /** Starts (or schedules) a giveaway from the dashboard. The bot posts the message within seconds. */
+  z.object({ kind: z.literal('giveaway.create'), giveaway: GiveawayCreateSchema }).strict(),
+  /** Ends an open giveaway now (the bot draws the winners within seconds). */
+  z.object({ kind: z.literal('giveaway.end'), giveawayId: z.string().regex(/^[a-z0-9]{8}$/) }).strict(),
 ]);
 export type ChangePayload = z.infer<typeof ChangePayloadSchema>;
 export type ChangeKind = ChangePayload['kind'];
@@ -61,6 +66,7 @@ export type ChangeRequestInput = z.infer<typeof ChangeRequestInputSchema>;
 export function fixedModuleFor(kind: ChangeKind): string | null {
   if (kind === 'core.config') return CORE_MODULE;
   if (kind.startsWith('securityRole.') || kind.startsWith('trusted.')) return ACCESS_MODULE;
+  if (kind.startsWith('giveaway.')) return 'giveaways';
   return null;
 }
 

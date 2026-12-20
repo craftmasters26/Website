@@ -87,7 +87,7 @@ export const MODULES: readonly ModuleDefinition[] = [
   // Engagement and fun
   m('birthdays', 'engagement', ['Guilds', 'GuildMembers']),
   m('economy', 'engagement', ['Guilds']),
-  m('giveaways', 'engagement', ['Guilds', 'GuildMembers']),
+  m('giveaways', 'engagement', ['Guilds', 'GuildMembers', 'GuildMessages', 'MessageContent']),
   m('achievements', 'engagement', ['Guilds', 'GuildMessages']),
   m('starboard', 'engagement', ['Guilds', 'GuildMessages', 'GuildMessageReactions', 'MessageContent']),
   m('suggestions', 'engagement', ['Guilds']),

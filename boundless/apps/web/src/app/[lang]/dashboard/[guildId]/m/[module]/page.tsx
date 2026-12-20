@@ -4,6 +4,8 @@ import { ResourceTable } from '@/components/dashboard/ResourceTable';
 import { EmbedBuilder } from '@/components/dashboard/EmbedBuilder';
 import { ModuleEditor, type UsageRow } from '@/components/dashboard/ModuleEditor';
 import { XpSettings } from '@/components/dashboard/XpSettings';
+import { GiveawaySettings } from '@/components/dashboard/GiveawaySettings';
+import { normalizeGiveawaysConfig } from '@boundless/shared/giveaways';
 import { LoggingSettings } from '@/components/dashboard/LoggingSettings';
 import { AutoModSettings } from '@/components/dashboard/AutoModSettings';
 import { AntiNukeSettings } from '@/components/dashboard/AntiNukeSettings';
@@ -39,6 +41,16 @@ export default async function ModulePage({ params }: { params: Promise<{ lang: s
         <XpSettings key={page.id} guildId={guildId} csrf={g.csrf} userId={g.userId} t={d} enabled={entry.enabled} config={normalizeXpConfig(entry.config)} tree={moduleTree('xp')}
           directory={dir.ok ? dir.data : null} locked={moduleLocked(page.module, g.access)} isOwner={g.access.isOwner} note={notes[page.module]}
           leaderboardHref={pagePath(g.locale, `leaderboard/id/${guildId}`)} leaderboardSettingsHref={`${g.base}/leaderboard`} />
+      </div>
+    );
+  }
+  if (page.id === 'giveaways') {
+    // Giveaways have their own page: server settings, the message counter, templates and the full "create giveaway" form.
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-step-3 font-bold">{title}</h1>
+        <GiveawaySettings key={page.id} guildId={guildId} csrf={g.csrf} t={d} enabled={entry.enabled} config={normalizeGiveawaysConfig(entry.config)}
+          directory={dir.ok ? dir.data : null} locked={moduleLocked(page.module, g.access)} note={notes[page.module]} />
       </div>
     );
   }
