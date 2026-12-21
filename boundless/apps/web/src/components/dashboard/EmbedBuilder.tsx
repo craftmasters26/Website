@@ -28,7 +28,7 @@ export function EmbedBuilder({ t, defaultColor }: { t: Dict['dash']; defaultColo
   const setField = (i: number, patch: Partial<Field>) => setFields((f) => f.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   async function copy() { try { await navigator.clipboard.writeText(JSON.stringify(json, null, 2)); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked: the JSON is still selectable below */ } }
   return (
-    <section className="grid gap-6 lg:grid-cols-2" aria-label={t.embedTitle}>
+    <section className="grid min-w-0 gap-6 lg:grid-cols-2" aria-label={t.embedTitle}>
       <div className="flex flex-col gap-4">
         <p className="text-muted">{t.embedHint}</p>
         <Input label={t.embedTitle} value={title} maxLength={256} onChange={(e) => setTitle(e.target.value)} />
@@ -36,7 +36,7 @@ export function EmbedBuilder({ t, defaultColor }: { t: Dict['dash']; defaultColo
         <Input label={t.embedColor} value={color} error={HEX.test(color) ? undefined : t.valueInvalid} onChange={(e) => setColor(e.target.value)} />
         <Input label={t.embedFooter} value={footer} maxLength={2048} onChange={(e) => setFooter(e.target.value)} />
         {fields.map((f, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-control border border-line p-3">
+          <div key={i} className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-4">
             <Input label={t.fieldName} value={f.name} maxLength={256} onChange={(e) => setField(i, { name: e.target.value })} />
             <Input label={t.fieldValue} value={f.value} maxLength={1024} onChange={(e) => setField(i, { value: e.target.value })} />
             <Button variant="secondary" onClick={() => setFields((all) => all.filter((_, j) => j !== i))}>{t.removeField}</Button>
@@ -45,14 +45,14 @@ export function EmbedBuilder({ t, defaultColor }: { t: Dict['dash']; defaultColo
         {fields.length < 25 ? <Button variant="secondary" onClick={() => setFields((all) => [...all, { name: '', value: '' }])}>{t.addField}</Button> : null}
       </div>
       <div className="flex flex-col gap-4">
-        <h3 className="text-step-1 font-semibold">{t.preview}</h3>
-        <div className="rounded-card border border-line bg-surface p-4" style={{ borderLeft: `4px solid ${bar}` }} aria-live="polite">
+        <h3 className="text-step-0 font-semibold">{t.preview}</h3>
+        <div className="rounded-panel border border-line bg-surface p-4 shadow-card" style={{ borderLeft: `4px solid ${bar}` }} aria-live="polite">
           {title ? <p className="font-bold">{title}</p> : null}
           {description ? <p className="mt-1 whitespace-pre-wrap">{description}</p> : null}
           {fields.filter((f) => f.name || f.value).map((f, i) => <div key={i} className="mt-3"><p className="font-semibold">{f.name}</p><p className="whitespace-pre-wrap text-muted">{f.value}</p></div>)}
           {footer ? <p className="mt-3 text-step--1 text-muted">{footer}</p> : null}
         </div>
-        <pre className="max-h-72 overflow-auto rounded-control border border-line p-3 font-mono text-step--1">{JSON.stringify(json, null, 2)}</pre>
+        <pre className="quiet-scroll max-h-72 overflow-auto rounded-control border border-line bg-surface p-3 font-mono text-step--1">{JSON.stringify(json, null, 2)}</pre>
         <Button variant="primary" onClick={() => void copy()}>{copied ? t.copied : t.copyJson}</Button>
       </div>
     </section>

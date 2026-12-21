@@ -2,10 +2,12 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { FeatureRow } from '@/components/ui/FeatureRow';
-import { Button, Toggle } from '@/components/ui/primitives';
+import { Toggle } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys, problems as findProblems, type Directory, type Node } from '@/lib/dashboard/form';
 import { FormProvider, ObjectFields } from './SchemaForm';
+import { SaveBar } from './SaveBar';
+import { SettingsGroup } from './ui';
 import { useSubmit } from './useSubmit';
 
 export interface UsageRow { label: string; used: number | null; max: number }
@@ -59,45 +61,37 @@ export function ModuleEditor(p: Props) {
   const hasSettings = p.tree?.t === 'object' && p.tree.fields.some((f) => f.node.t !== 'auto');
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {p.target === 'module' && !p.compact ? (
-        <section aria-label={p.title}>
+        <SettingsGroup>
           <FeatureRow label={p.title} description={p.locked ? t.lockedBody : undefined} status={enabled ? { kind: 'enabled' } : { kind: 'disabled' }} locked={p.locked} labels={rowLabels}
             control={<Toggle checked={enabled} onChange={setEnabled} label={t.moduleOn} hideLabel disabled={p.locked || busy} />} />
-        </section>
+        </SettingsGroup>
       ) : null}
 
-      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3">{p.note}</p> : null}
+      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3 text-step--1">{p.note}</p> : null}
 
       {p.usage.length > 0 ? (
-        <section aria-labelledby="limits-h"><h2 id="limits-h" className="mb-2 text-step-1 font-semibold">{t.usageTitle}</h2>
+        <SettingsGroup id="limits-h" title={t.usageTitle}>
           {p.usage.map((u) => u.used === null
-            ? <div key={u.label} className="flex items-center justify-between border-b border-line py-3.5 last:border-b-0"><span className="font-semibold">{u.label}</span><span className="rounded-full border border-line px-3 py-1 font-mono text-step--1">max {u.max}</span></div>
+            ? <div key={u.label} className="flex items-center justify-between gap-4 py-4"><span className="font-semibold">{u.label}</span><span className="rounded-full border border-line px-3 py-1 font-mono text-step--1">max {u.max}</span></div>
             : <FeatureRow key={u.label} label={u.label} status={{ kind: 'count', used: u.used, max: u.max }} labels={rowLabels} />)}
-        </section>
+        </SettingsGroup>
       ) : null}
 
       {p.children}
 
       {p.tree && hasSettings ? (
-        <section aria-labelledby="settings-h" className="flex flex-col gap-4">
-          <h2 id="settings-h" className="text-step-1 font-semibold">{t.settingsTitle}</h2>
-          {p.directory ? null : <p className="text-step--1 text-warn">{t.noDirectory}</p>}
+        <section aria-labelledby="settings-h" className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
+          <h2 id="settings-h" className="text-step-0 font-semibold">{t.settingsTitle}</h2>
+          {p.directory ? null : <p className="rounded-control border border-warn/50 bg-warn/5 p-3 text-step--1 text-warn">{t.noDirectory}</p>}
           <FormProvider value={{ t, directory: p.directory, userId: p.userId, disabled: p.locked || busy, problems: errors, setBroken }}>
             <ObjectFields key={version} node={p.tree} value={draft} path="" onChange={(v) => setDraft(v as Record<string, unknown>)} />
           </FormProvider>
         </section>
       ) : p.target === 'module' ? <p className="text-muted">{t.notRegistered}</p> : null}
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{Object.keys(errors).length > 0 ? t.fixFirst : t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={discard} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={blocked || busy}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} message={Object.keys(errors).length > 0 ? t.fixFirst : t.unsaved} busy={busy} saveDisabled={blocked} onSave={() => void save()} onDiscard={discard} /> : null}
     </div>
   );
 }

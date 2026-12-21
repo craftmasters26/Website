@@ -11,7 +11,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
   ghost: 'text-ink hover:bg-raised',
   danger: 'bg-danger text-bg hover:bg-danger/90',
 };
-const buttonSizes: Record<ButtonSize, string> = { sm: 'h-9 px-3 text-step--1', md: 'h-11 px-4 text-step-0', lg: 'h-13 min-h-[3.25rem] px-6 text-step-1' };
+const buttonSizes: Record<ButtonSize, string> = { sm: 'min-h-9 px-3 py-1.5 text-step--1 max-md:min-h-11', md: 'min-h-11 px-4 py-2 text-step-0', lg: 'min-h-[3.25rem] px-6 py-2.5 text-step-1' };
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string): string {
   return cx(buttonBase, buttonVariants[variant], buttonSizes[size], extra);

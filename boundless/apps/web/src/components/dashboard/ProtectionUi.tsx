@@ -11,8 +11,8 @@ import { cx } from '@/lib/cx';
 
 export function Panel({ title, children, className, dashed }: { title: ReactNode; children?: ReactNode; className?: string; dashed?: boolean }) {
   return (
-    <div className={cx('flex flex-col gap-4 rounded-panel border bg-surface p-5', dashed ? 'border-dashed border-edge' : 'border-line', className)}>
-      <h3 className="text-step-0 font-bold uppercase tracking-wide">{title}</h3>
+    <div className={cx('flex min-w-0 flex-col gap-4 rounded-panel border bg-surface p-4 shadow-card sm:p-5', dashed ? 'border-dashed border-edge' : 'border-line', className)}>
+      <h3 className="text-step-0 font-semibold">{title}</h3>
       {children}
     </div>
   );
@@ -30,9 +30,9 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 /** A switch and the sentence it controls. */
 export function Check({ label, checked, onChange, disabled, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
   return (
-    <div className="flex items-start gap-3" title={hint}>
+    <div className="flex items-start gap-3 rounded-control py-1" title={hint}>
       <Toggle checked={checked} onChange={onChange} label={label} hideLabel disabled={disabled} />
-      <span className="text-step--1 leading-snug">{label}</span>
+      <span className="min-w-0 pt-1 text-step--1 leading-snug">{label}</span>
     </div>
   );
 }
@@ -73,9 +73,9 @@ export function DurationField({ value, onChange, autoMinutes, disabled, max = 40
       </p>
       <div className="flex gap-2">
         <input type="number" aria-label={label} min={0} max={Math.floor(max / size)} step={1} value={Number.isFinite(shown) ? shown : 0} disabled={disabled}
-          className="min-w-0 flex-1 rounded-control border border-line bg-raised px-3 py-2 disabled:opacity-50"
+          className="h-11 min-w-0 flex-1 rounded-control border border-edge bg-bg px-3 text-ink focus:border-accent focus:outline-none focus:shadow-focus disabled:opacity-50"
           onChange={(e) => { const n = Math.floor(Number(e.target.value)); onChange(Number.isFinite(n) && n >= 0 ? Math.min(max, n * size) : 0); }} />
-        <select aria-label={`${label} unit`} value={unit} disabled={disabled} className="rounded-control border border-line bg-raised px-2 disabled:opacity-50" onChange={(e) => setUnit(e.target.value as (typeof UNITS)[number]['id'])}>
+        <select aria-label={`${label} unit`} value={unit} disabled={disabled} className="h-11 rounded-control border border-edge bg-bg px-2 text-ink focus:border-accent focus:outline-none focus:shadow-focus disabled:opacity-50" onChange={(e) => setUnit(e.target.value as (typeof UNITS)[number]['id'])}>
           {UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}{shown === 1 ? '' : 's'}</option>)}
         </select>
       </div>
@@ -86,10 +86,10 @@ export function DurationField({ value, onChange, autoMinutes, disabled, max = 40
 /** A plain tab strip. */
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: ReadonlyArray<{ id: T; label: string }> }) {
   return (
-    <div role="tablist" className="inline-flex flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
+    <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-control border border-line bg-raised p-1">
       {items.map((i) => (
         <button key={i.id} type="button" role="tab" aria-selected={value === i.id} onClick={() => onChange(i.id)}
-          className={cx('rounded-control px-4 py-1.5 text-step--1 font-semibold', value === i.id ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink')}>{i.label}</button>
+          className={cx('min-h-10 rounded-control px-4 py-1.5 text-step--1 font-semibold transition-colors duration-[var(--dur-fast)]', value === i.id ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink')}>{i.label}</button>
       ))}
     </div>
   );

@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 import { DEFAULT_FEATURE_LABELS, describeUsage, statusText, type FeatureRowLabels, type FeatureStatus } from '@/lib/featureRow';
-import { CheckIcon, CrossIcon, LockIcon } from './icons';
+import { LockIcon } from './icons';
+import { Badge } from './primitives';
 import { Tooltip } from './overlay';
 
 export interface FeatureRowProps {
@@ -20,9 +21,9 @@ export interface FeatureRowProps {
 export function FeatureRow({ label, description, status, locked, labels = DEFAULT_FEATURE_LABELS, control }: FeatureRowProps) {
   const text = statusText(status, labels);
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line py-3.5 last:border-b-0">
-      <div className="min-w-0">
-        <p className="font-semibold">{label}</p>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
+      <div className="min-w-0 flex-1 basis-40">
+        <p className="font-semibold leading-snug">{label}</p>
         {description ? <p className="text-step--1 text-muted">{description}</p> : null}
       </div>
       <div className="flex shrink-0 items-center gap-3">
@@ -48,9 +49,5 @@ function StatusMark({ status, text }: { status: FeatureStatus; text: string }) {
     );
   }
   const on = status.kind === 'enabled';
-  return (
-    <span className={cx('inline-flex h-8 w-8 items-center justify-center rounded-full', on ? 'bg-ok/15 text-ok' : 'bg-danger/15 text-danger')}>
-      {on ? <CheckIcon /> : <CrossIcon />}<span className="sr-only">{text}</span>
-    </span>
-  );
+  return <Badge tone={on ? 'ok' : 'neutral'} dot>{text}</Badge>;
 }

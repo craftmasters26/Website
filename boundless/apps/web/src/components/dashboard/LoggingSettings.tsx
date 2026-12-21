@@ -15,10 +15,12 @@ import {
   type MessageKey,
 } from '@boundless/shared';
 import { FeatureRow } from '@/components/ui/FeatureRow';
-import { Badge, Button, Toggle } from '@/components/ui/primitives';
+import { Badge, Button, Checkbox, Toggle } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys, channelChoices, roleChoices, type Directory } from '@/lib/dashboard/form';
 import { Card, ChipPicker, Group, IdSelect, ToggleCard } from './XpSettings';
+import { SaveBar } from './SaveBar';
+import { SettingsGroup } from './ui';
 import { useSubmit } from './useSubmit';
 
 /**
@@ -142,14 +144,14 @@ export function LoggingSettings(p: Props) {
   const roles = dir ? roleChoices(dir) : null;
 
   return (
-    <div className="flex flex-col gap-10">
-      <section aria-label={t.moduleOn}>
+    <div className="flex flex-col gap-8">
+      <SettingsGroup>
         <FeatureRow label={TEXT.title} description={p.locked ? t.lockedBody : 'Turns the server-event logs on. The log types below work on their own.'} status={enabled ? { kind: 'enabled' } : { kind: 'disabled' }} locked={p.locked}
           labels={{ enabled: t.on, disabled: t.off, usage: '{used} / {max}', locked: t.locked }}
           control={<Toggle checked={enabled} onChange={setEnabled} label={t.moduleOn} hideLabel disabled={p.locked || busy} />} />
-      </section>
-      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3">{p.note}</p> : null}
-      {p.directory ? null : <p className="text-step--1 text-warn">{t.noDirectory}</p>}
+      </SettingsGroup>
+      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3 text-step--1">{p.note}</p> : null}
+      {p.directory ? null : <p className="rounded-control border border-warn/50 bg-warn/5 p-3 text-step--1 text-warn">{t.noDirectory}</p>}
 
       {/* ---------------------------------------------------------- log types */}
       <Group title={TEXT.typesTitle} desc={TEXT.typesDesc}>
@@ -188,10 +190,7 @@ export function LoggingSettings(p: Props) {
                   <ul className="grid gap-1 sm:grid-cols-2">
                     {kinds.map((k) => (
                       <li key={k}>
-                        <label className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 hover:bg-raised">
-                          <input type="checkbox" className="h-4 w-4 accent-[var(--accent,#5b8cff)]" checked={draft.events[k] !== false} onChange={(e) => setKinds([k], e.target.checked)} disabled={off || !route.enabled} />
-                          <span className="text-step--1">{eventLabel(k)}</span>
-                        </label>
+                        <Checkbox checked={draft.events[k] !== false} onChange={(v) => setKinds([k], v)} disabled={off || !route.enabled} label={eventLabel(k)} />
                       </li>
                     ))}
                   </ul>
@@ -215,15 +214,7 @@ export function LoggingSettings(p: Props) {
         </div>
       </Group>
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{missingChannel.length > 0 ? `${t.unsaved} ${TEXT.needsChannel}` : t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={discard} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={blocked || busy}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} message={missingChannel.length > 0 ? `${t.unsaved} ${TEXT.needsChannel}` : t.unsaved} busy={busy} saveDisabled={blocked} onSave={() => void save()} onDiscard={discard} /> : null}
     </div>
   );
 }

@@ -1,3 +1,17 @@
+# Update: Boundless dashboard redesign (21 Dec 2026)
+
+- Dashboard: new sidebar (Boundless Bot logo, server name and icon, collapsible groups with Lucide icons, current page marked), compact top bar with back link and search (Ctrl K), and a left drawer on phones (focus trap, Escape, close button, backdrop, safe areas, scroll lock). All pages and destinations are unchanged.
+- Overview: stat cards (modules on, protection modules on, pending changes) and module cards with icon, status badge, switch and a Configure link, all from the bot's real data. Incidents and recent changes show status badges.
+- Pages: logs, sanctions and backups use one responsive table (cards on phones and tablets, a real table from 1280px). Settings pages share one card style, one save bar (`SaveBar`, renders into the shell's save slot so two bars stack instead of overlapping), themed checkboxes, visible select arrows, icon close buttons on chips. Giveaways, Leveling, Logging, AutoMod, Anti-Nuke, Staff, Leaderboard and Settings were all moved onto it.
+- Server picker (`/dashboard`) rebuilt in the same style (no sign out buttons). `app/[lang]/layout.tsx` is restored from commit 01f696f and `app/api/guilds/route.ts` is rebuilt: both had been overwritten with another file's contents since 6 Dec.
+- NOT recovered: `app/[lang]/page.tsx` (the Boundless Bot home page) still holds a copy of the docs page, and git has no earlier good version. Restore it from wherever the live copy is.
+- New: `components/dashboard/ui.tsx` (PageHeader, SectionHeader, StatCard, StatusBadge, SettingsGroup, SettingsRow, ListSkeleton), `SaveBar.tsx`, `save-slot.ts`, `module-icons.tsx`, `ui.smoke.test.ts`. Dependency added: `lucide-react` (same version as the main site). New i18n strings (all 4 languages): statusPending, retry, securityRoles, trustedUsers, pageIntro.
+- Fixes: the active page in the sidebar now highlights in production (usePathname leaves out the /boundless base path); dialogs and the phone menu now move focus inside and trap Tab (the Portal mounted after the effect ran); selects show their arrow; the site header no longer overflows phones (Dashboard button hides under 640px, it is still in the menu); toast placement is a prop (`top` on the dashboard).
+- Touched outside the dashboard: `components/marketing/Header.tsx` and `Controls.tsx` (phone fit), and the shared primitives in `components/ui/` (select arrow, toggle hit area, badge tint, button min-height, opt-in EmptyState icon). Check the public forms once.
+- Checked: typecheck, 253 tests, production build, 154 overflow checks (14 pages x 11 widths from 320 to 1920), 31 interaction checks, axe-core WCAG 2.2 AA with 0 violations (53 runs, both themes).
+
+---
+
 # Update: Boundless Bot fixes
 
 - Projects: Boundless Bot is now shown as live (large card with Add to Discord and Explore buttons) on the home page and Projects page. Only Scattered Stars remains "in development".

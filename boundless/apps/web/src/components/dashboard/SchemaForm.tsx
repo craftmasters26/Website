@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Button, Input, Select, Textarea, Toggle } from '@/components/ui/primitives';
+import { CrossIcon } from '@/components/ui/icons';
 import type { Dict } from '@/lib/i18n';
 import { blank, channelChoices, label, roleChoices, withKey, type Directory, type Node, type Problem } from '@/lib/dashboard/form';
 
@@ -64,7 +65,7 @@ function MultiPicker({ choices, value, onChange, path, name, max }: { choices: A
           {selected.map((id) => (
             <li key={id} className="flex items-center gap-1 rounded-full border border-edge bg-raised py-1 pl-3 pr-1 text-step--1">
               {names.get(id) ?? id}
-              <button type="button" disabled={f.disabled} aria-label={`${f.t.remove}: ${names.get(id) ?? id}`} onClick={() => onChange(selected.filter((x) => x !== id))} className="h-6 w-6 rounded-full text-muted hover:bg-surface hover:text-ink">×</button>
+              <button type="button" disabled={f.disabled} aria-label={`${f.t.remove}: ${names.get(id) ?? id}`} onClick={() => onChange(selected.filter((x) => x !== id))} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"><CrossIcon width={14} height={14} /></button>
             </li>
           ))}
         </ul>
@@ -96,7 +97,7 @@ function Schedule({ value, onChange, name }: Props) {
   const s = rec(value);
   const kind = typeof s.kind === 'string' ? s.kind : 'interval';
   return (
-    <fieldset className="grid gap-4 md:grid-cols-2">
+    <fieldset className="grid min-w-0 gap-4 md:grid-cols-2">
       <Select label={name} value={kind} disabled={f.disabled} options={(['interval', 'cron', 'once'] as const).map((k) => ({ value: k, label: f.t.schedule[k] }))}
         onChange={(e) => onChange(e.target.value === 'cron' ? { kind: 'cron', expr: '0 12 * * *' } : e.target.value === 'once' ? { kind: 'once', at: Date.now() + 3_600_000 } : { kind: 'interval', everyMinutes: 60 })} />
       {kind === 'cron' ? <Input label={f.t.schedule.expr} value={String(s.expr ?? '')} disabled={f.disabled} onChange={(e) => onChange({ kind: 'cron', expr: e.target.value })} />
@@ -127,8 +128,8 @@ const itemTitle = (item: unknown, i: number): string => {
 };
 
 const Group = ({ name, children }: { name: string; children: ReactNode }) => (
-  <fieldset className="flex flex-col gap-4 rounded-panel border border-line p-4">
-    <legend className="px-1 font-semibold">{name}</legend>
+  <fieldset className="flex min-w-0 flex-col gap-4 rounded-panel border border-line bg-raised/20 p-4">
+    <legend className="px-1.5 text-step--1 font-semibold">{name}</legend>
     {children}
   </fieldset>
 );
@@ -167,7 +168,7 @@ function List({ node, value, onChange, path, name }: Props) {
         }
         return (
           <details key={(rec(it).id as string | undefined) ?? i} className="rounded-control border border-edge bg-surface" open={items.length === 1 || Object.keys(f.problems).some((p) => p.startsWith(`${path}.${i}.`))}>
-            <summary className="cursor-pointer px-4 py-3 font-semibold">{itemTitle(it, i)}</summary>
+            <summary className="min-h-11 cursor-pointer select-none rounded-control px-4 py-3 font-semibold transition-colors hover:bg-raised/60">{itemTitle(it, i)}</summary>
             <div className="flex flex-col gap-4 border-t border-line p-4">
               <ObjectFields node={item} value={it} path={`${path}.${i}`} onChange={(v) => set(i, v)} />
               <div><Button variant="secondary" disabled={f.disabled} onClick={() => remove(i)}>{f.t.remove}</Button></div>

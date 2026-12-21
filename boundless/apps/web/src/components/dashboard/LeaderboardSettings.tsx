@@ -5,6 +5,7 @@ import { Button, Input, Toggle } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { fill } from '@/lib/i18n';
 import { apiFetch } from './clientApi';
+import { SettingsGroup, SettingsRow } from './ui';
 
 type T = Dict['leaderboard']['settings'];
 type Phase = 'idle' | 'sending' | 'pending' | 'applied' | 'refused' | 'failed';
@@ -75,27 +76,25 @@ export function LeaderboardSettings({ guildId, csrf, initial, t, origin, publicP
   const cleanSlug = normalizeSlug(slug);
 
   return (
-    <div className="grid max-w-prose gap-6">
-      <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="font-semibold">{t.publicLabel}</span>
-        <Toggle checked={isPublic} onChange={setIsPublic} label={t.publicLabel} hideLabel disabled={busy} />
-      </div>
-      <div className="grid gap-2">
-        <div className="flex items-end gap-3">
-          <div className="flex-1"><Input label={t.slugLabel} hint={t.slugHint} value={slug} maxLength={LB_LIMITS.slugMax} onChange={(e) => { setSlug(e.target.value); setSlugMsg(null); }} disabled={busy} autoComplete="off" spellCheck={false} {...(slugMsg && !slugMsg.ok ? { error: slugMsg.text } : {})} /></div>
-          <Button variant="secondary" onClick={() => void checkSlug()} disabled={busy || cleanSlug === ''}>{t.slugCheck}</Button>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <SettingsGroup>
+        <SettingsRow label={t.publicLabel} control={<Toggle checked={isPublic} onChange={setIsPublic} label={t.publicLabel} hideLabel disabled={busy} />} />
+        <SettingsRow label={t.joinLabel} control={<Toggle checked={showJoin} onChange={setShowJoin} label={t.joinLabel} hideLabel disabled={busy} />} />
+      </SettingsGroup>
+      <section className="flex flex-col gap-5 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
+        <div className="grid gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1"><Input label={t.slugLabel} hint={t.slugHint} value={slug} maxLength={LB_LIMITS.slugMax} onChange={(e) => { setSlug(e.target.value); setSlugMsg(null); }} disabled={busy} autoComplete="off" spellCheck={false} {...(slugMsg && !slugMsg.ok ? { error: slugMsg.text } : {})} /></div>
+            <Button variant="secondary" onClick={() => void checkSlug()} disabled={busy || cleanSlug === ''}>{t.slugCheck}</Button>
+          </div>
+          {slugMsg?.ok ? <p role="status" className="text-step--1 text-ok">{slugMsg.text}</p> : null}
+          {cleanSlug !== '' && slugProblem(cleanSlug) === null ? <p className="break-all text-step--1 text-muted">{fill(t.slugUrl, { url: `${origin}${publicPath}/${cleanSlug}` })}</p> : null}
         </div>
-        {slugMsg?.ok ? <p role="status" className="text-ok">{slugMsg.text}</p> : null}
-        {cleanSlug !== '' && slugProblem(cleanSlug) === null ? <p className="text-step--1 text-muted">{fill(t.slugUrl, { url: `${origin}${publicPath}/${cleanSlug}` })}</p> : null}
-      </div>
-      <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="font-semibold">{t.joinLabel}</span>
-        <Toggle checked={showJoin} onChange={setShowJoin} label={t.joinLabel} hideLabel disabled={busy} />
-      </div>
-      <Input label={t.joinInviteLabel} hint={t.joinInviteHint} value={invite} maxLength={200} onChange={(e) => setInvite(e.target.value)} disabled={busy} autoComplete="off" {...(inviteError ? { error: inviteError } : {})} />
+        <Input label={t.joinInviteLabel} hint={t.joinInviteHint} value={invite} maxLength={200} onChange={(e) => setInvite(e.target.value)} disabled={busy} autoComplete="off" {...(inviteError ? { error: inviteError } : {})} />
+      </section>
       <div className="flex flex-wrap items-center gap-4">
         <Button onClick={() => void save()} loading={busy}>{t.save}</Button>
-        <p role="status" aria-live="polite" className={phase === 'refused' || phase === 'failed' ? 'text-danger' : phase === 'applied' ? 'text-ok' : 'text-muted'}>{status}</p>
+        <p role="status" aria-live="polite" className={phase === 'refused' || phase === 'failed' ? 'text-step--1 text-danger' : phase === 'applied' ? 'text-step--1 text-ok' : 'text-step--1 text-muted'}>{status}</p>
       </div>
     </div>
   );

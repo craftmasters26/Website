@@ -56,7 +56,7 @@ export function MobileNav({ links, menuLabel, closeLabel, navLabel, children }: 
   return (
     <div className="xl:hidden">
       <button type="button" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)} className="inline-flex h-10 items-center gap-2 rounded-control px-3 font-semibold hover:bg-raised">
-        <MenuIcon />{open ? closeLabel : menuLabel}
+        <MenuIcon /><span className="max-sm:sr-only">{open ? closeLabel : menuLabel}</span>
       </button>
       {open ? (
         <nav id="mobile-nav" aria-label={navLabel} className="absolute inset-x-0 top-full z-40 border-b border-line bg-bg px-5 pb-5 pt-2">

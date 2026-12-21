@@ -1,4 +1,5 @@
 import { ModuleEditor } from '@/components/dashboard/ModuleEditor';
+import { PageHeader } from '@/components/dashboard/ui';
 import { ErrorState } from '@/components/ui/primitives';
 import { loadGuildPage } from '@/lib/dashboard/server';
 import { moduleTree } from '@/lib/dashboard/schema';
@@ -9,7 +10,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ lang:
   const dir = await g.deps.bot.directory(guildId);
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-step-3 font-bold">{d.settings}</h1>
+      <PageHeader title={d.settings} description={d.pageIntro.settings} />
       <ModuleEditor guildId={guildId} csrf={g.csrf} userId={g.userId} t={d} target="core" module="core" title={d.settings} enabled config={g.settings.core} tree={moduleTree('core')} directory={dir.ok ? dir.data : null} locked={false} usage={[]} />
     </div>
   );

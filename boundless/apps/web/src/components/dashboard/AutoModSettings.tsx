@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { AUTOMOD_MODES, HEAT_LIMITS, type AutoModMode, type HeatConfig, type HeatFilters } from '@boundless/shared';
-import { Badge, Button, Select, Toggle } from '@/components/ui/primitives';
+import { Badge, Select } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys } from '@/lib/dashboard/form';
 import { NumField } from './XpSettings';
 import { ActionSelect, Check, DurationField, Field, Panel, SoonPanel, Tabs, setIn } from './ProtectionUi';
+import { SaveBar } from './SaveBar';
 import { useSubmit } from './useSubmit';
 
 /**
@@ -114,7 +115,7 @@ export function AutoModSettings(p: Props) {
 
       {/* ---------------------------------------------------------- general settings */}
       <section aria-label="General settings" className="flex flex-col gap-5">
-        <div className="text-center"><p className="text-step--1 uppercase tracking-widest text-muted">AutoMod</p><h2 className="text-step-3 font-bold">General Settings</h2></div>
+        <div><p className="text-step--1 font-semibold text-accent">AutoMod</p><h2 className="text-step-1 font-semibold">General Settings</h2></div>
         {!heatMode ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3">The Heat System is off. Pick <strong>Heat System</strong> as the AutoMod Mode to use the auto timeouts, heat settings and filters below. Until then the classic rules and strike ladder (at the bottom of this page) are in charge.</p> : null}
         <div className="grid gap-5 lg:grid-cols-3">
           <Panel title="Status">
@@ -142,8 +143,8 @@ export function AutoModSettings(p: Props) {
           </Panel>
 
           <Panel title="Heat Settings">
-            <Field label="Max Heat" hint="The heat a member must reach to be punished."><NumField label="Max Heat" value={c.heat.maxHeat} min={HEAT_LIMITS.maxHeatMin} max={HEAT_LIMITS.maxHeatMax} disabled={dis} onChange={(v) => set(['heat', 'maxHeat'], pct(v, 100))} /></Field>
-            <Field label="Heat Degradation (every second)" hint="How much heat every member loses each second, in percent of the maximum."><NumField label="Heat Degradation (every second)" value={c.heat.degradationPerSec} min={0} max={HEAT_LIMITS.degradationMax} int={false} disabled={dis} onChange={(v) => set(['heat', 'degradationPerSec'], pct(v, 5))} /></Field>
+            <Field label="Max Heat" hint="The heat a member must reach to be punished."><NumField label="Max Heat" hideLabel value={c.heat.maxHeat} min={HEAT_LIMITS.maxHeatMin} max={HEAT_LIMITS.maxHeatMax} disabled={dis} onChange={(v) => set(['heat', 'maxHeat'], pct(v, 100))} /></Field>
+            <Field label="Heat Degradation (every second)" hint="How much heat every member loses each second, in percent of the maximum."><NumField label="Heat Degradation (every second)" hideLabel value={c.heat.degradationPerSec} min={0} max={HEAT_LIMITS.degradationMax} int={false} disabled={dis} onChange={(v) => set(['heat', 'degradationPerSec'], pct(v, 5))} /></Field>
             <Field label="Heat reset" hint="Off: a punished member keeps the heat they have, so their next message is punished again.">
               <Check label="Set current heat to 0% after punishment." checked={c.heat.resetAfterPunishment} disabled={dis} onChange={(v) => set(['heat', 'resetAfterPunishment'], v)} />
             </Field>
@@ -153,8 +154,8 @@ export function AutoModSettings(p: Props) {
 
       {/* ---------------------------------------------------------- auto lockdown */}
       <section aria-label="Auto lockdown" className="flex flex-col gap-5">
-        <div className="text-center"><h2 className="text-step-2 font-bold uppercase tracking-wide">Auto Lockdown</h2></div>
-        <div className="mx-auto w-full max-w-sm">
+        <div><h2 className="text-step-1 font-semibold">Auto Lockdown</h2></div>
+        <div className="w-full max-w-sm">
           <Panel title="General">
             <Field label="Auto Lockdown Status"><Check label="Use the auto lockdown module." checked={c.autoLockdown.enabled} disabled={off} onChange={(v) => set(['autoLockdown', 'enabled'], v)} /></Field>
           </Panel>
@@ -162,7 +163,7 @@ export function AutoModSettings(p: Props) {
         <div className="grid gap-5 lg:grid-cols-3">
           <Panel title="Mentions Lockdown">
             <Field label="Mentions Trigger Status"><Check label="Use the mentions auto lockdown trigger." checked={c.autoLockdown.mentions.enabled} disabled={off || !c.autoLockdown.enabled} onChange={(v) => set(['autoLockdown', 'mentions', 'enabled'], v)} /></Field>
-            <Field label="Trigger Count" hint="This many mentions in the whole server start a lockdown."><NumField label="Trigger Count" value={c.autoLockdown.mentions.count} min={2} max={HEAT_LIMITS.lockdownMentionsMax} disabled={off || !c.autoLockdown.enabled} onChange={(v) => set(['autoLockdown', 'mentions', 'count'], pct(v, 50))} /></Field>
+            <Field label="Trigger Count" hint="This many mentions in the whole server start a lockdown."><NumField label="Trigger Count" hideLabel value={c.autoLockdown.mentions.count} min={2} max={HEAT_LIMITS.lockdownMentionsMax} disabled={off || !c.autoLockdown.enabled} onChange={(v) => set(['autoLockdown', 'mentions', 'count'], pct(v, 50))} /></Field>
             <Field label="Trigger Count History" hint="...inside this many seconds."><NumField label="Trigger Count History (seconds)" value={c.autoLockdown.mentions.windowSec} min={1} max={HEAT_LIMITS.lockdownWindowMaxSec} disabled={off || !c.autoLockdown.enabled} onChange={(v) => set(['autoLockdown', 'mentions', 'windowSec'], pct(v, 3))} /></Field>
             <p className="text-step--1 text-muted">The lockdown itself (what it locks, for how long) is set on the Anti-raid page.</p>
           </Panel>
@@ -173,8 +174,8 @@ export function AutoModSettings(p: Props) {
 
       {/* ---------------------------------------------------------- anti spam filters */}
       <section aria-label="Anti spam filters" className="flex flex-col gap-5">
-        <div className="text-center"><p className="text-step--1 uppercase tracking-widest text-muted">Anti spam</p><h2 className="text-step-3 font-bold">Filters</h2></div>
-        {!antispam ? <p role="note" className="rounded-control border border-warn/50 bg-warn/5 p-3 text-center">Anti spam is off, so these filters do nothing. Switch it on in the Status panel above.</p> : null}
+        <div><p className="text-step--1 font-semibold text-accent">Anti spam</p><h2 className="text-step-1 font-semibold">Filters</h2></div>
+        {!antispam ? <p role="note" className="rounded-control border border-warn/50 bg-warn/5 p-3 text-step--1">Anti spam is off, so these filters do nothing. Switch it on in the Status panel above.</p> : null}
         <div className="flex justify-center"><Tabs value={tab} onChange={setTab} items={[{ id: 'text', label: 'Text Message Filters' }, { id: 'mentions', label: 'Mention Filters' }, { id: 'attachments', label: 'Attachment Filters' }, { id: 'links', label: 'Link Filters' }]} /></div>
 
         {tab === 'text' ? (
@@ -183,7 +184,7 @@ export function AutoModSettings(p: Props) {
             <Panel title="Similar Message">
               <Field label="Status"><Check label="Consider similar messages." checked={f.similarMessage.enabled} disabled={dis} onChange={(v) => set(['filters', 'similarMessage', 'enabled'], v)} /></Field>
               {heatField(['filters', 'similarMessage', 'heat'], f.similarMessage.heat)}
-              <Field label="Similarity Ratio" hint="How alike two messages in a row must be, from 0.1 to 1."><NumField label="Similarity Ratio" value={f.similarMessage.ratio} min={0.1} max={1} int={false} step={0.05} disabled={dis} onChange={(v) => set(['filters', 'similarMessage', 'ratio'], pct(v, 0.8))} /></Field>
+              <Field label="Similarity Ratio" hint="How alike two messages in a row must be, from 0.1 to 1."><NumField label="Similarity Ratio" hideLabel value={f.similarMessage.ratio} min={0.1} max={1} int={false} step={0.05} disabled={dis} onChange={(v) => set(['filters', 'similarMessage', 'ratio'], pct(v, 0.8))} /></Field>
               {punish(['filters', 'similarMessage'], f.similarMessage)}
             </Panel>
             {filterPanel('Emojis', 'emojis', 'Consider emojis in messages.')}
@@ -191,20 +192,20 @@ export function AutoModSettings(p: Props) {
             {filterPanel('Zalgo', 'zalgo', 'Consider zalgo characters in messages.')}
             <Panel title="Characters">
               <Field label="Status"><Check label="Consider characters in messages." checked={f.characters.enabled} disabled={dis} onChange={(v) => set(['filters', 'characters', 'enabled'], v)} /></Field>
-              <Field label="Heat Added (LOWERCASE)" hint="Heat for every lowercase letter."><NumField label="Heat Added (LOWERCASE)" value={f.characters.lowerHeat} min={0} max={100} int={false} step={0.01} disabled={dis} onChange={(v) => set(['filters', 'characters', 'lowerHeat'], pct(v, 0.08))} /></Field>
-              <Field label="Heat Added (UPPERCASE)" hint="Heat for every capital letter. Shouting uses the CAP strike duration."><NumField label="Heat Added (UPPERCASE)" value={f.characters.upperHeat} min={0} max={100} int={false} step={0.01} disabled={dis} onChange={(v) => set(['filters', 'characters', 'upperHeat'], pct(v, 0.12))} /></Field>
+              <Field label="Heat Added (LOWERCASE)" hint="Heat for every lowercase letter."><NumField label="Heat Added (LOWERCASE)" hideLabel value={f.characters.lowerHeat} min={0} max={100} int={false} step={0.01} disabled={dis} onChange={(v) => set(['filters', 'characters', 'lowerHeat'], pct(v, 0.08))} /></Field>
+              <Field label="Heat Added (UPPERCASE)" hint="Heat for every capital letter. Shouting uses the CAP strike duration."><NumField label="Heat Added (UPPERCASE)" hideLabel value={f.characters.upperHeat} min={0} max={100} int={false} step={0.01} disabled={dis} onChange={(v) => set(['filters', 'characters', 'upperHeat'], pct(v, 0.12))} /></Field>
               {punish(['filters', 'characters'], f.characters, true)}
             </Panel>
             {filterPanel('Suspicion', 'suspicion', 'Consider messages sent by suspicious members.')}
             {filterPanel('Inactive Channel', 'inactiveChannel', 'Consider messages in an inactive channel.', (
-              <Field label="Inactive messages" hint="A channel with this many messages or fewer in the last hour counts as inactive."><NumField label="Inactive messages" value={f.inactiveChannel.inactiveMessages} min={1} max={HEAT_LIMITS.inactiveMessagesMax} disabled={dis} onChange={(v) => set(['filters', 'inactiveChannel', 'inactiveMessages'], pct(v, 10))} /></Field>
+              <Field label="Inactive messages" hint="A channel with this many messages or fewer in the last hour counts as inactive."><NumField label="Inactive messages" hideLabel value={f.inactiveChannel.inactiveMessages} min={1} max={HEAT_LIMITS.inactiveMessagesMax} disabled={dis} onChange={(v) => set(['filters', 'inactiveChannel', 'inactiveMessages'], pct(v, 10))} /></Field>
             ))}
           </div>
         ) : null}
 
         {tab === 'mentions' ? (
           <div className="flex flex-col gap-5">
-            <div className="mx-auto w-full max-w-sm">
+            <div className="w-full max-w-sm">
               <Panel title="General">
                 <Field label="Status"><Check label="Consider mentions found in messages." checked={f.mentions.enabled} disabled={dis} onChange={(v) => set(['filters', 'mentions', 'enabled'], v)} /></Field>
                 {punish(['filters', 'mentions'], f.mentions)}
@@ -263,22 +264,14 @@ export function AutoModSettings(p: Props) {
 
       {/* ---------------------------------------------------------- classic rules and the ladder */}
       {p.children ? (
-        <details className="rounded-panel border border-line bg-surface p-5">
-          <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-step-1 font-semibold">Classic rules and strike ladder <Badge tone="neutral">Advanced</Badge></summary>
+        <details className="rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
+          <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 text-step-0 font-semibold">Classic rules and strike ladder <Badge tone="neutral">Advanced</Badge></summary>
           <p className="mb-6 mt-2 text-muted">Bad words, link lists, image scanning, exemptions, the log channel and the strike ladder. In Heat mode the heat filters replace the spam, duplicate, mention, invite, phishing, capitals, emoji and zalgo rules; everything else here keeps working.</p>
           {p.children}
         </details>
       ) : null}
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={discard} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={busy || (p.locked && enabled !== p.enabled)}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} busy={busy} saveDisabled={p.locked && enabled !== p.enabled} onSave={() => void save()} onDiscard={discard} /> : null}
     </div>
   );
 }

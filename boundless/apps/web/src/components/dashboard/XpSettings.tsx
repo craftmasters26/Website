@@ -16,6 +16,9 @@ import { Badge, Button, Input, Select, Textarea, Toggle } from '@/components/ui/
 import { cx } from '@/lib/cx';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys, channelChoices, problems as findProblems, roleChoices, type Directory, type Node } from '@/lib/dashboard/form';
+import { SaveBar } from './SaveBar';
+import { SettingsGroup } from './ui';
+import { CrossIcon } from '@/components/ui/icons';
 import { useSubmit } from './useSubmit';
 
 /**
@@ -173,8 +176,8 @@ export function Group({ title, desc, badge, children }: { title: string; desc?: 
   return (
     <section className="flex flex-col gap-4" aria-label={title}>
       <div>
-        <h2 className="flex flex-wrap items-center gap-2 text-step-2 font-bold">{title}{badge}</h2>
-        {desc ? <p className="max-w-prose text-muted">{desc}</p> : null}
+        <h2 className="flex flex-wrap items-center gap-2 text-step-1 font-semibold">{title}{badge}</h2>
+        {desc ? <p className="mt-0.5 max-w-prose text-step--1 text-muted sm:text-step-0">{desc}</p> : null}
       </div>
       {children}
     </section>
@@ -183,10 +186,10 @@ export function Group({ title, desc, badge, children }: { title: string; desc?: 
 
 export function Card({ title, desc, right, children, className }: { title: string; desc?: string; right?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <div className={cx('flex flex-col gap-4 rounded-panel border border-line bg-surface p-5', className)}>
+    <div className={cx('flex min-w-0 flex-col gap-4 rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5', className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-2 text-step-1 font-semibold">{title}</h3>
+          <h3 className="flex flex-wrap items-center gap-2 text-step-0 font-semibold">{title}</h3>
           {desc ? <p className="text-step--1 text-muted">{desc}</p> : null}
         </div>
         {right}
@@ -202,10 +205,10 @@ export const Row = ({ children, cols = 3 }: { children: ReactNode; cols?: 2 | 3 
 
 /* ---------------------------------------------------------------- inputs */
 
-interface NumProps { label: string; value: number | null; onChange: (v: number | null) => void; min: number; max: number; int?: boolean; step?: number; nullable?: boolean; placeholder?: string; disabled?: boolean; hint?: string }
+interface NumProps { label: string; value: number | null; onChange: (v: number | null) => void; min: number; max: number; int?: boolean; step?: number; nullable?: boolean; placeholder?: string; disabled?: boolean; hint?: string; hideLabel?: boolean }
 
 /** A number box that lets the person clear it and retype. Out-of-range values are passed on, so the form's own check flags them and blocks Save. */
-export function NumField({ label, value, onChange, min, max, int = true, step, nullable, placeholder, disabled, hint }: NumProps) {
+export function NumField({ label, value, onChange, min, max, int = true, step, nullable, placeholder, disabled, hint, hideLabel }: NumProps) {
   const shown = value === null ? '' : String(value);
   const [text, setText] = useState(shown);
   useEffect(() => {
@@ -215,7 +218,7 @@ export function NumField({ label, value, onChange, min, max, int = true, step, n
   const empty = text.trim() === '';
   const bad = empty ? !nullable : !Number.isFinite(n) || n < min || n > max || (int && !Number.isInteger(n));
   return (
-    <Input label={label} type="number" inputMode={int ? 'numeric' : 'decimal'} value={text} min={min} max={max} step={step ?? (int ? 1 : 'any')} placeholder={placeholder} disabled={disabled}
+    <Input label={label} hideLabel={hideLabel} type="number" inputMode={int ? 'numeric' : 'decimal'} value={text} min={min} max={max} step={step ?? (int ? 1 : 'any')} placeholder={placeholder} disabled={disabled}
       hint={hint} error={bad ? (empty ? TEXT.required : `${min} – ${max}`) : undefined}
       onChange={(e) => {
         const v = e.target.value;
@@ -258,7 +261,7 @@ export function ChipPicker({ label, value, onChange, choices, max, disabled, t }
           {value.map((id) => (
             <li key={id} className="flex items-center gap-1 rounded-full border border-edge bg-raised py-1 pl-3 pr-1 text-step--1">
               {names.get(id) ?? id}
-              <button type="button" disabled={disabled} aria-label={`${t.remove}: ${names.get(id) ?? id}`} onClick={() => onChange(value.filter((x) => x !== id))} className="h-6 w-6 rounded-full text-muted hover:bg-surface hover:text-ink">×</button>
+              <button type="button" disabled={disabled} aria-label={`${t.remove}: ${names.get(id) ?? id}`} onClick={() => onChange(value.filter((x) => x !== id))} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"><CrossIcon width={14} height={14} /></button>
             </li>
           ))}
         </ul>
@@ -332,14 +335,14 @@ export function XpSettings(p: Props) {
   const perWord = c.message.mode === 'perWord';
 
   return (
-    <div className="flex flex-col gap-10">
-      <section aria-label={t.moduleOn}>
+    <div className="flex flex-col gap-8">
+      <SettingsGroup>
         <FeatureRow label={TEXT.leveling} description={p.locked ? t.lockedBody : undefined} status={enabled ? { kind: 'enabled' } : { kind: 'disabled' }} locked={p.locked}
           labels={{ enabled: t.on, disabled: t.off, usage: '{used} / {max}', locked: t.locked }}
           control={<Toggle checked={enabled} onChange={setEnabled} label={t.moduleOn} hideLabel disabled={p.locked || busy} />} />
-      </section>
-      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3">{p.note}</p> : null}
-      {p.directory ? null : <p className="text-step--1 text-warn">{t.noDirectory}</p>}
+      </SettingsGroup>
+      {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3 text-step--1">{p.note}</p> : null}
+      {p.directory ? null : <p className="rounded-control border border-warn/50 bg-warn/5 p-3 text-step--1 text-warn">{t.noDirectory}</p>}
 
       {/* ---------------------------------------------------------- XP options */}
       <Group title={TEXT.options} desc={TEXT.optionsDesc} badge={<Badge tone="accent">New features</Badge>}>
@@ -559,15 +562,7 @@ export function XpSettings(p: Props) {
         </div>
       </Group>
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{Object.keys(errors).length > 0 ? t.fixFirst : t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={discard} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={blocked || busy}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} message={Object.keys(errors).length > 0 ? t.fixFirst : t.unsaved} busy={busy} saveDisabled={blocked} onSave={() => void save()} onDiscard={discard} /> : null}
     </div>
   );
 }

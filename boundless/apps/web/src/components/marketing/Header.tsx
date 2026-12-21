@@ -17,10 +17,10 @@ export function Header({ t, locale }: { t: Dict; locale: Locale }) {
   const theme = <ThemeToggle labelLight={t.nav.themeLight} labelDark={t.nav.themeDark} />;
   return (
     <header className="relative z-30 border-b border-line">
-      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5">
         <div className="flex items-center gap-4">
           <a href={pagePath(locale)} aria-label={`${BOT_NAME}: ${t.nav.home}`}><Logo name={BOT_NAME} /></a>
-          <a href={dashboard.href} className={buttonClass('secondary', 'sm', 'whitespace-nowrap')}>{dashboard.label}</a>
+          <a href={dashboard.href} className={buttonClass('secondary', 'sm', 'whitespace-nowrap max-sm:hidden')}>{dashboard.label}</a>
         </div>
         <nav aria-label={t.nav.primary} className="hidden xl:block">
           <ul className="flex items-center gap-1">

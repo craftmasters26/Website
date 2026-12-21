@@ -6,7 +6,7 @@ import { cx } from '@/lib/cx';
 import { filterCommands, type Command } from '@/lib/uiLogic';
 export { filterCommands, type Command } from '@/lib/uiLogic';
 import { Button } from './primitives';
-import { CheckIcon, AlertIcon, InfoIcon, SearchIcon } from './icons';
+import { CheckIcon, AlertIcon, CrossIcon, InfoIcon, SearchIcon } from './icons';
 
 /* ---------- Tooltip: opens on hover and on keyboard focus, closes on Escape ---------- */
 export function Tooltip({ content, children }: { content: string; children: ReactElement<Record<string, unknown>> }) {
@@ -27,17 +27,20 @@ export function Tooltip({ content, children }: { content: string; children: Reac
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 function useDialog(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
+  // A callback ref: the dialog is rendered through a Portal that mounts one render after `open` turns true, so the element is not
+  // there yet when this effect first runs. Waiting for it is what lets focus move in and the Tab trap work.
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
-    if (!open) return;
+    if (!open || !node) return;
     const previous = document.activeElement as HTMLElement | null;
-    const node = ref.current;
-    const first = node?.querySelector<HTMLElement>(FOCUSABLE);
-    (first ?? node)?.focus();
+    const first = node.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? node).focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
+      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); return; }
       if (e.key !== 'Tab' || !node) return;
       const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (items.length === 0) { e.preventDefault(); return; }
@@ -48,8 +51,8 @@ function useDialog(open: boolean, onClose: () => void) {
     }
     document.addEventListener('keydown', onKey, true);
     return () => { document.removeEventListener('keydown', onKey, true); document.body.style.overflow = overflow; previous?.focus(); };
-  }, [open, onClose]);
-  return ref;
+  }, [open, node]);
+  return setNode;
 }
 
 interface DialogProps { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; closeLabel?: string }
@@ -78,21 +81,29 @@ export function Modal({ open, onClose, title, children, footer, closeLabel = 'Cl
   );
 }
 
-export function Drawer({ open, onClose, title, children, footer, closeLabel = 'Close' }: DialogProps) {
+interface DrawerProps extends DialogProps {
+  /** Which edge the panel slides from. The default (right) is the original behavior; the dashboard menu uses left. */
+  side?: 'left' | 'right';
+}
+
+export function Drawer({ open, onClose, title, children, footer, closeLabel = 'Close', side = 'right' }: DrawerProps) {
   const ref = useDialog(open, onClose);
   const titleId = useId();
   if (!open) return null;
+  const left = side === 'left';
   return (
     <Portal>
       <div className="fixed inset-0 z-50">
-        <div aria-hidden className="absolute inset-0 bg-bg/70" onClick={onClose} />
-        <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="slide-in-right absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line bg-surface shadow-overlay">
-          <div className="flex items-center justify-between border-b border-line p-5">
+        <div aria-hidden className="fade-in absolute inset-0 bg-bg/70 backdrop-blur-[2px]" onClick={onClose} />
+        <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+          className={cx('absolute inset-y-0 flex w-full flex-col overscroll-contain bg-surface shadow-overlay',
+            left ? 'slide-in-left left-0 max-w-[min(20rem,88vw)] border-r border-line pl-[env(safe-area-inset-left)]' : 'slide-in-right right-0 max-w-md border-l border-line pr-[env(safe-area-inset-right)]')}>
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
             <h2 id={titleId} className="text-step-1">{title}</h2>
-            <Button variant="ghost" size="sm" onClick={onClose}>{closeLabel}</Button>
+            <button type="button" onClick={onClose} aria-label={closeLabel} title={closeLabel} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-raised hover:text-ink"><CrossIcon /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-5">{children}</div>
-          {footer ? <div className="flex justify-end gap-3 border-t border-line p-5">{footer}</div> : null}
+          <div className="quiet-scroll min-h-0 flex-1 overflow-y-auto">{children}</div>
+          {footer ? <div className="flex justify-end gap-3 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div> : null}
         </div>
       </div>
     </Portal>
@@ -112,7 +123,7 @@ export function useToast(): ToastApi {
   return ctx;
 }
 
-export function ToastProvider({ children, dismissLabel = 'Dismiss' }: { children: ReactNode; dismissLabel?: string }) {
+export function ToastProvider({ children, dismissLabel = 'Dismiss', placement = 'bottom' }: { children: ReactNode; dismissLabel?: string; /** `top` keeps notices clear of a bar pinned to the bottom of the screen (the dashboard's save bar). */ placement?: 'top' | 'bottom' }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const next = useRef(1);
   const dismiss = useCallback((id: number) => setItems((all) => all.filter((t) => t.id !== id)), []);
@@ -126,14 +137,14 @@ export function ToastProvider({ children, dismissLabel = 'Dismiss' }: { children
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" role="region" aria-label="Notifications">
+      <div className={cx('pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))] z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2', placement === 'top' ? 'top-[calc(env(safe-area-inset-top)+4rem)]' : 'bottom-[max(1rem,env(safe-area-inset-bottom))]')} role="region" aria-label="Notifications">
         {items.map((t) => (
           <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className="pop-in pointer-events-auto flex items-start gap-3 rounded-panel border border-line bg-raised p-4 shadow-overlay">
             <span className={cx('mt-0.5', t.tone === 'success' && 'text-ok', t.tone === 'error' && 'text-danger', (!t.tone || t.tone === 'info') && 'text-info')}>
               {t.tone === 'success' ? <CheckIcon /> : t.tone === 'error' ? <AlertIcon /> : <InfoIcon />}
             </span>
             <div className="min-w-0 flex-1"><p className="font-semibold">{t.title}</p>{t.body ? <p className="text-step--1 text-muted">{t.body}</p> : null}</div>
-            <button type="button" onClick={() => dismiss(t.id)} className="rounded px-1 text-step--1 text-muted hover:text-ink">{dismissLabel}</button>
+            <button type="button" onClick={() => dismiss(t.id)} className="-my-1 -mr-1 shrink-0 rounded-control px-2 py-1.5 text-step--1 text-muted transition-colors hover:bg-surface hover:text-ink">{dismissLabel}</button>
           </div>
         ))}
       </div>
@@ -155,7 +166,7 @@ export function CommandPalette({ commands, open, onClose, placeholder = 'Search'
   const active = results[index];
   return (
     <Portal>
-      <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh]">
+      <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[10vh] sm:pt-[15vh]">
         <div aria-hidden className="absolute inset-0 bg-bg/80 backdrop-blur-sm" onClick={onClose} />
         <div ref={ref} role="dialog" aria-modal="true" aria-label={placeholder} tabIndex={-1} className="pop-in relative w-full max-w-xl overflow-hidden rounded-sheet border border-line bg-surface shadow-overlay">
           <div className="flex items-center gap-3 border-b border-line px-4">

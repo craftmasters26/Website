@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { GUARD_LIMITS, NUKE_LIMIT_GROUPS, type GuardSettings, type NukeLimitGroup } from '@boundless/shared';
-import { Badge, Button } from '@/components/ui/primitives';
+import { Badge } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys } from '@/lib/dashboard/form';
 import { NumField, ChipPicker } from './XpSettings';
 import { Check, Field, Panel, setIn } from './ProtectionUi';
+import { SaveBar } from './SaveBar';
 import { useSubmit } from './useSubmit';
 
 /**
@@ -76,7 +77,7 @@ export function AntiNukeSettings(p: Props) {
       {p.locked ? <p className="rounded-control border border-warn/50 bg-warn/5 p-3">{t.lockedBody}</p> : null}
 
       <section aria-label="General settings" className="flex flex-col gap-5">
-        <div className="text-center"><h2 className="text-step-3 font-bold">General Settings</h2></div>
+        <div><h2 className="text-step-1 font-semibold">General Settings</h2></div>
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="Status">
             <Field label="Anti Nuke Status">
@@ -104,9 +105,9 @@ export function AntiNukeSettings(p: Props) {
       </section>
 
       <section aria-label="Monitored events" className="flex flex-col gap-5">
-        <div className="text-center">
-          <h2 className="text-step-2 font-bold uppercase tracking-wide">Monitored Events</h2>
-          <p className="mx-auto max-w-prose text-muted">Someone who goes over the minute limit or the hour limit, or whose heat reaches 100%, is stopped. Heat cools by {GUARD_LIMITS.heatCoolPerMinute}% every minute. These work next to the burst thresholds below: whichever notices first acts.</p>
+        <div>
+          <h2 className="text-step-1 font-semibold">Monitored Events</h2>
+          <p className="mt-0.5 max-w-prose text-step--1 text-muted">Someone who goes over the minute limit or the hour limit, or whose heat reaches 100%, is stopped. Heat cools by {GUARD_LIMITS.heatCoolPerMinute}% every minute. These work next to the burst thresholds below: whichever notices first acts.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {NUKE_LIMIT_GROUPS.map((g) => {
@@ -128,22 +129,14 @@ export function AntiNukeSettings(p: Props) {
       </section>
 
       {p.children ? (
-        <details className="rounded-panel border border-line bg-surface p-5">
-          <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-step-1 font-semibold">Burst thresholds and response <Badge tone="neutral">Advanced</Badge></summary>
+        <details className="rounded-panel border border-line bg-surface p-4 shadow-card sm:p-5">
+          <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 text-step-0 font-semibold">Burst thresholds and response <Badge tone="neutral">Advanced</Badge></summary>
           <p className="mb-6 mt-2 text-muted">The preset and per-action thresholds for fast attacks, what happens to the attacker (ban or kick), and whether Boundless undoes their changes and restores from the latest backup.</p>
           {p.children}
         </details>
       ) : null}
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={discard} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={busy || p.locked}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} busy={busy} saveDisabled={p.locked} onSave={() => void save()} onDiscard={discard} /> : null}
     </div>
   );
 }

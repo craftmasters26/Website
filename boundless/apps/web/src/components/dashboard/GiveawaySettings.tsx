@@ -14,10 +14,13 @@ import {
   type GiveawaysConfig,
 } from '@boundless/shared/giveaways';
 import { FeatureRow } from '@/components/ui/FeatureRow';
-import { Button, Input, Select, Textarea, Toggle } from '@/components/ui/primitives';
+import { Badge, Button, Input, Select, Textarea, Toggle } from '@/components/ui/primitives';
 import type { Dict } from '@/lib/i18n';
 import { changedKeys, channelChoices, roleChoices, type Directory } from '@/lib/dashboard/form';
 import { Card, ChipPicker, Group, IdSelect, NumField, Row } from './XpSettings';
+import { CrossIcon } from '@/components/ui/icons';
+import { SaveBar } from './SaveBar';
+import { SettingsGroup } from './ui';
 import { useSubmit } from './useSubmit';
 
 /**
@@ -229,7 +232,7 @@ function Opt({ title, desc, on, setOn, children, disabled, badge }: { title: str
     <div className="flex flex-col gap-3 border-b border-line py-4 last:border-b-0">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 font-semibold">{title}{badge ? <span className="rounded-full bg-warn/20 px-2 py-0.5 text-step--1 font-bold text-warn">{badge}</span> : null}</p>
+          <p className="flex items-center gap-2 font-semibold">{title}{badge ? <Badge tone="warn">{badge}</Badge> : null}</p>
           <p className="text-step--1 text-muted">{desc}</p>
         </div>
         <Toggle checked={on} onChange={setOn} label={title} hideLabel disabled={disabled} />
@@ -388,11 +391,11 @@ export function GiveawaySettings(p: Props) {
 
   return (
     <div className="flex flex-col gap-10">
-      <section aria-label={t.moduleOn}>
+      <SettingsGroup>
         <FeatureRow label={TEXT.module} description={p.locked ? t.lockedBody : undefined} status={enabled ? { kind: 'enabled' } : { kind: 'disabled' }} locked={p.locked}
           labels={{ enabled: t.on, disabled: t.off, usage: '{used} / {max}', locked: t.locked }}
           control={<Toggle checked={enabled} onChange={setEnabled} label={t.moduleOn} hideLabel disabled={off} />} />
-      </section>
+      </SettingsGroup>
       {p.note ? <p role="note" className="rounded-control border border-info/50 bg-info/5 p-3">{p.note}</p> : null}
       {dir ? null : <p className="text-step--1 text-warn">{t.noDirectory}</p>}
 
@@ -584,15 +587,7 @@ export function GiveawaySettings(p: Props) {
         </div>
       </Group>
 
-      {dirty ? (
-        <div role="region" aria-label={t.unsaved} className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 shadow-lg">
-          <p className="font-semibold">{t.unsaved}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => { setDraft(p.config); setEnabled(p.enabled); }} disabled={busy}>{t.discard}</Button>
-            <Button variant="primary" onClick={() => void save()} loading={busy} disabled={p.locked || busy}>{busy ? t.saving : t.save}</Button>
-          </div>
-        </div>
-      ) : null}
+      {dirty ? <SaveBar t={t} busy={busy} saveDisabled={p.locked} onSave={() => void save()} onDiscard={() => { setDraft(p.config); setEnabled(p.enabled); }} /> : null}
     </div>
   );
 }
@@ -621,7 +616,7 @@ function ExtraEntries({ value, onChange, roles, disabled, t }: { value: Giveaway
         {value.map((e) => (
           <li key={e.roleId} className="flex items-center gap-1 rounded-full border border-edge bg-raised py-1 pl-3 pr-1 text-step--1">
             {roles?.find((r) => r.value === e.roleId)?.label ?? e.roleId} ×{e.entries}
-            <button type="button" disabled={disabled} aria-label={TEXT.remove} onClick={() => onChange(value.filter((x) => x.roleId !== e.roleId))} className="h-6 w-6 rounded-full text-muted hover:bg-surface hover:text-ink">×</button>
+            <button type="button" disabled={disabled} aria-label={TEXT.remove} onClick={() => onChange(value.filter((x) => x.roleId !== e.roleId))} className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"><CrossIcon width={14} height={14} /></button>
           </li>
         ))}
       </ul>

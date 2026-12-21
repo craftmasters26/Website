@@ -28,7 +28,7 @@ const config: Config = {
         'step-5': ['var(--step-5)', { lineHeight: '0.98', letterSpacing: '-0.03em' }],
       },
       borderRadius: { control: '8px', panel: '14px', sheet: '22px' },
-      boxShadow: { overlay: '0 18px 48px -12px rgb(0 0 0 / 0.55)', focus: '0 0 0 3px rgb(var(--accent) / 0.45)' },
+      boxShadow: { overlay: '0 18px 48px -12px rgb(0 0 0 / 0.55)', focus: '0 0 0 3px rgb(var(--accent) / 0.45)', card: '0 1px 2px 0 rgb(0 0 0 / 0.18)' },
       transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       maxWidth: { prose: '66ch', page: '72rem' },
     },
