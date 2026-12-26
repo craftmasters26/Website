@@ -66,6 +66,14 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
       },
     ],
+    // AdSense loader, in <head> on every page so Google can verify the site.
+    scripts: [
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4630325130876570",
+        async: true,
+        crossOrigin: "anonymous",
+      },
+    ],
   }),
   scripts: () => [
     { children: THEME_INIT },
